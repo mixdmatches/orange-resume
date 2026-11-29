@@ -4,7 +4,7 @@ import type {
   InterviewDetail,
   InterviewListParams,
   InterviewListResult,
-  InterviewSession,
+  InterviewSessionCreated,
   InterviewSseEvent,
   InterviewStreamDto,
   SubmitAnswerResult,
@@ -18,22 +18,11 @@ const INTERVIEW_API_CONFIG = {
 
 /** 创建面试会话 */
 export function createInterviewApi(data: CreateInterviewDto) {
-  return post<InterviewSession>('/interviews', data, INTERVIEW_API_CONFIG)
-}
-
-export async function* interviewStreamApi(
-  interviewId: string,
-  data: InterviewStreamDto = {},
-  signal?: AbortSignal,
-  onRetry?: (_info: SseRetryInfo) => void,
-): AsyncGenerator<InterviewSseEvent, void, unknown> {
-  for await (const event of fetchSseEvents(
-    `/interviews/${interviewId}/stream`,
+  return post<InterviewSessionCreated>(
+    '/interviews',
     data,
-    { errorPrefix: '面试请求失败', signal, onRetry },
-  )) {
-    yield event as InterviewSseEvent
-  }
+    INTERVIEW_API_CONFIG,
+  )
 }
 
 /**
@@ -147,7 +136,6 @@ export function deleteInterviewApi(interviewId: string) {
 
 export default {
   createInterviewApi,
-  interviewStreamApi,
   listInterviewsApi,
   getInterviewDetailApi,
   deleteInterviewApi,

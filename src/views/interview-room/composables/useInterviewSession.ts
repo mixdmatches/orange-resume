@@ -17,32 +17,13 @@ import type { SseRetryInfo } from '@/utils/ai-sse-util.ts'
 
 export type InterviewPhase = 'idle' | 'interviewing' | 'finished'
 
-/** 单题评价的结构化载荷 */
-export interface EvaluationPayload {
-  round: number
-  totalRounds: number
-  score: number
-  /** 文字反馈 */
-  feedback: string
-  /** 亮点列表 */
-  strengths: string[]
-  /** 不足列表 */
-  weaknesses: string[]
-  /** 改进建议列表 */
-  suggestions: string[]
-  /** 是否还有下一题 */
-  hasNext: boolean
-}
-
 /** 面试间聊天消息 */
 export interface RoomMessage {
   id: number
-  role: 'interviewer' | 'candidate' | 'summary' | 'evaluation'
+  role: 'interviewer' | 'candidate' | 'summary'
   content: string
   streaming?: boolean
   stopped?: boolean
-  /** 评价结构化数据 */
-  evaluation?: EvaluationPayload
 }
 
 export const useInterviewSession = (options: {
@@ -99,14 +80,9 @@ export const useInterviewSession = (options: {
    * 追加一条聊天消息并返回它
    * @param role - 消息角色
    * @param content - 消息内容
-   * @param evaluation - 可选的评价载荷（role='evaluation' 时填充）
    */
-  const pushMessage = (
-    role: RoomMessage['role'],
-    content: string,
-    evaluation?: EvaluationPayload,
-  ) => {
-    const msg: RoomMessage = { id: ++messageId, role, content, evaluation }
+  const pushMessage = (role: RoomMessage['role'], content: string) => {
+    const msg: RoomMessage = { id: ++messageId, role, content }
     messages.value.push(msg)
     return msg
   }
@@ -145,7 +121,6 @@ export const useInterviewSession = (options: {
     stream: AsyncGenerator<InterviewSseEvent, void, unknown>,
   ): Promise<void> => {
     let interviewerMsg: RoomMessage | null = null
-    let evalMsg: RoomMessage | null = null
     let summaryMsg: RoomMessage | null = null
     let stopped = false
 
@@ -170,30 +145,6 @@ export const useInterviewSession = (options: {
             // 出题完毕
             if (interviewerMsg) interviewerMsg.streaming = false
             interviewerMsg = null
-            break
-
-          // ========== 答题评价 ==========
-          case 'evaluation_start':
-            // 占位评价卡片，UI 显示 loading
-            evalMsg = pushMessage('evaluation', '')
-            evalMsg.streaming = true
-            break
-
-          case 'evaluation_done':
-            // 回填评价结构化数据
-            if (evalMsg) {
-              evalMsg.evaluation = {
-                round: evt.round,
-                totalRounds: evt.totalRounds,
-                score: evt.score,
-                feedback: evt.feedback,
-                strengths: evt.strengths,
-                weaknesses: evt.weaknesses,
-                suggestions: evt.suggestions,
-                hasNext: evt.hasNext,
-              }
-              evalMsg.streaming = false
-            }
             break
 
           // ========== 总结 ==========
@@ -242,24 +193,6 @@ export const useInterviewSession = (options: {
         interviewerMsg.stopped = true
       } else if (!interviewerMsg.content) {
         interviewerMsg.content = '（题目生成失败，请稍后重试）'
-      }
-    }
-    // 评价占位消息仍为 streaming 态（中途出错或被停止）
-    if (evalMsg?.streaming) {
-      evalMsg.streaming = false
-      if (stopped) {
-        evalMsg.stopped = true
-      } else if (!evalMsg.evaluation) {
-        evalMsg.evaluation = {
-          round: currentRound.value,
-          totalRounds: totalRounds.value,
-          score: 0,
-          feedback: '（评价生成失败，请稍后重试）',
-          strengths: [],
-          weaknesses: [],
-          suggestions: [],
-          hasNext: false,
-        }
       }
     }
     // 总结占位消息仍为 streaming 态（中途出错或被停止）

@@ -5,14 +5,11 @@ import { useRouter } from 'vue-router'
 import { message, Modal } from 'ant-design-vue'
 import {
   ArrowLeftOutlined,
-  BulbOutlined,
-  CheckCircleOutlined,
   ClockCircleOutlined,
   RobotOutlined,
   StopOutlined,
   TrophyOutlined,
   UserOutlined,
-  WarningOutlined,
 } from '@ant-design/icons-vue'
 import MarkdownIt from 'markdown-it'
 import ChatInput from '@/components/ChatInput.vue'
@@ -60,12 +57,6 @@ const chatContainerRef = ref<HTMLElement | null>(null)
 const md = new MarkdownIt({ breaks: true, linkify: true })
 const hasJd = computed(() => !!jd.value)
 const renderMarkdown = (content: string) => md.render(content)
-
-/**
- * 评分对应的 tag 颜色（80+绿、60+蓝、低于 60 红）
- */
-const scoreColor = (score: number) =>
-  score >= 80 ? 'success' : score >= 60 ? 'processing' : 'error'
 
 const difficultyLabel = (d: string) =>
   d === 'easy' ? '简单' : d === 'hard' ? '困难' : '中等'
@@ -235,88 +226,6 @@ const handleFinishClick = () => {
               <div class="bubble candidate-bubble">{{ msg.content }}</div>
               <div class="avatar user">
                 <user-outlined />
-              </div>
-            </div>
-
-            <!-- 单题评价卡片 -->
-            <div
-              v-else-if="msg.role === 'evaluation'"
-              class="msg-row evaluation"
-            >
-              <div class="avatar ai">
-                <robot-outlined />
-              </div>
-              <div class="msg-main">
-                <div class="eval-card">
-                  <!-- 评价生成中：typing 三点 -->
-                  <div v-if="msg.streaming" class="eval-loading">
-                    <span class="typing-dots"> <i></i><i></i><i></i> </span>
-                    <span>AI 正在评价你的回答</span>
-                  </div>
-                  <template v-else-if="msg.evaluation">
-                    <div class="eval-header">
-                      <span class="eval-round"
-                        >第 {{ msg.evaluation.round }} 题评价</span
-                      >
-                      <span
-                        class="eval-score"
-                        :class="scoreColor(msg.evaluation.score)"
-                      >
-                        <trophy-outlined /> {{ msg.evaluation.score }} 分
-                      </span>
-                    </div>
-                    <div class="eval-feedback">
-                      {{ msg.evaluation.feedback }}
-                    </div>
-                    <div
-                      v-if="msg.evaluation.strengths.length"
-                      class="eval-block eval-good"
-                    >
-                      <div class="eval-block-title">
-                        <check-circle-outlined /> 亮点
-                      </div>
-                      <ul>
-                        <li v-for="(s, i) in msg.evaluation.strengths" :key="i">
-                          {{ s }}
-                        </li>
-                      </ul>
-                    </div>
-                    <div
-                      v-if="msg.evaluation.weaknesses.length"
-                      class="eval-block eval-bad"
-                    >
-                      <div class="eval-block-title">
-                        <warning-outlined /> 不足
-                      </div>
-                      <ul>
-                        <li
-                          v-for="(s, i) in msg.evaluation.weaknesses"
-                          :key="i"
-                        >
-                          {{ s }}
-                        </li>
-                      </ul>
-                    </div>
-                    <div
-                      v-if="msg.evaluation.suggestions.length"
-                      class="eval-block eval-tip"
-                    >
-                      <div class="eval-block-title"><bulb-outlined /> 建议</div>
-                      <ul>
-                        <li
-                          v-for="(s, i) in msg.evaluation.suggestions"
-                          :key="i"
-                        >
-                          {{ s }}
-                        </li>
-                      </ul>
-                    </div>
-                  </template>
-                </div>
-                <div v-if="msg.stopped" class="stop-tip">
-                  <stop-outlined />
-                  <span>已手动停止生成</span>
-                </div>
               </div>
             </div>
 
@@ -578,8 +487,7 @@ const handleFinishClick = () => {
   margin-bottom: var(--space-5);
   animation: fade-up var(--duration-normal) var(--ease-out);
 
-  &.interviewer,
-  &.evaluation {
+  &.interviewer {
     justify-content: flex-start;
   }
 
@@ -689,104 +597,6 @@ const handleFinishClick = () => {
     transform: translateY(-4px);
     opacity: 1;
   }
-}
-
-/* ============ 评价卡片 ============ */
-.eval-card {
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  width: 100%;
-}
-
-.eval-loading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text-tertiary);
-  font-size: var(--text-sm);
-}
-
-.eval-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-
-.eval-round {
-  font-weight: var(--font-semibold);
-  font-size: var(--text-sm);
-  color: var(--color-text);
-}
-
-.eval-score {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: var(--text-xs);
-  font-weight: var(--font-semibold);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-full);
-  margin-left: auto;
-
-  &.success {
-    color: var(--color-success);
-    background: var(--color-success-bg);
-  }
-  &.processing {
-    color: var(--color-primary);
-    background: var(--color-primary-bg);
-  }
-  &.error {
-    color: var(--color-danger);
-    background: var(--color-danger-bg);
-  }
-}
-
-.eval-feedback {
-  line-height: var(--leading-relaxed);
-  margin-bottom: var(--space-3);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-}
-
-.eval-block {
-  margin-top: var(--space-2);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--color-border);
-}
-
-.eval-block-title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-weight: var(--font-semibold);
-  font-size: var(--text-sm);
-  margin-bottom: var(--space-1);
-}
-
-.eval-good .eval-block-title {
-  color: var(--color-success);
-}
-.eval-bad .eval-block-title {
-  color: var(--color-danger);
-}
-.eval-tip .eval-block-title {
-  color: var(--color-warning);
-}
-
-.eval-block ul {
-  margin: 0;
-  padding-left: var(--space-5);
-}
-
-.eval-block li {
-  margin: var(--space-1) 0;
-  line-height: var(--leading-normal);
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
 }
 
 /* ============ 总结卡片 ============ */

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import type { InterviewCategory, InterviewDifficulty } from '@/types/interview'
 export interface InterviewConfig {
   resumeText: string
@@ -18,7 +18,6 @@ export const DEFAULT_CATEGORY: InterviewCategory = null
 export const useInterviewStore = defineStore(
   'interview',
   () => {
-    const resumeId = ref('')
     const resumeText = ref('')
     const jobType = ref('')
     const jd = ref('')
@@ -26,8 +25,6 @@ export const useInterviewStore = defineStore(
     const questionCount = ref<number>(DEFAULT_QUESTION_COUNT)
     const category = ref<InterviewCategory>(DEFAULT_CATEGORY)
     const interviewId = ref('')
-
-    const hasSession = computed(() => !!resumeId.value)
 
     function startInterview(config: InterviewConfig) {
       resumeText.value = config.resumeText
@@ -39,7 +36,6 @@ export const useInterviewStore = defineStore(
     }
 
     function resetInterview() {
-      resumeId.value = ''
       resumeText.value = ''
       jobType.value = ''
       jd.value = ''
@@ -47,7 +43,6 @@ export const useInterviewStore = defineStore(
     }
 
     return {
-      resumeId,
       resumeText,
       jobType,
       jd,
@@ -55,7 +50,6 @@ export const useInterviewStore = defineStore(
       questionCount,
       category,
       interviewId,
-      hasSession,
       startInterview,
       resetInterview,
     }
