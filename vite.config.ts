@@ -28,7 +28,8 @@ export default defineConfig({
     proxy: {
       // 将 /api 前缀的请求代理到 NestJS 后端，避免联调时跨域
       '/api': {
-        target: 'http://localhost:3000',
+        // target: 'http://localhost:3000',
+        target: 'http://localhost:8080',
         changeOrigin: true,
         rewrite: path => path.replace(/^\/api/, '/api'),
       },

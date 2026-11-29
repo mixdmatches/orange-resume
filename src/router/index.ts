@@ -9,6 +9,7 @@ import {
   HeatMapOutlined,
   ShopOutlined,
   ToolOutlined,
+  UnorderedListOutlined,
   UserOutlined,
 } from '@ant-design/icons-vue'
 import { ACCESS_TOKEN_KEY } from '@/utils/request'
@@ -57,6 +58,12 @@ export const header_nav_items: HeaderNavItem[] = [
   },
   {
     type: 'item',
+    label: '求职看板',
+    icon: () => h(UnorderedListOutlined),
+    path: '/job-track',
+  },
+  {
+    type: 'item',
     label: '模板中心',
     icon: () => h(ShopOutlined),
     path: '/template',
@@ -86,6 +93,12 @@ export const header_routes: RouteRecordRaw[] = [
     name: 'my-resume',
     meta: { title: '我的简历', icon: () => h(FileTextOutlined) },
     component: () => import('@/views/my-resume/index.vue'),
+  },
+  {
+    path: '/job-track',
+    name: 'job-track',
+    meta: { title: '求职看板', icon: () => h(UnorderedListOutlined) },
+    component: () => import('@/views/job-track/index.vue'),
   },
   {
     path: '/template',
