@@ -1,4 +1,4 @@
-import { del, get, post, put } from '@/utils/request'
+import { del, get, post, put, type RequestConfig } from '@/utils/request'
 import type { ListResult, Resume } from '@/types/resume'
 
 /**
@@ -46,9 +46,13 @@ export function getResumeListApi(): Promise<ListResult> {
 /**
  * 获取单条简历详情
  * @param id - 简历 ID
+ * @param config - 可选请求配置（如 silent 静默校验存在性）
  */
-export function getResumeByIdApi(id: string): Promise<Resume> {
-  return get<Resume>(`/resumes/${id}`)
+export function getResumeByIdApi(
+  id: string,
+  config?: RequestConfig,
+): Promise<Resume> {
+  return get<Resume>(`/resumes/${id}`, undefined, config)
 }
 
 /**

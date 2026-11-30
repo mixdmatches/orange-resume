@@ -193,7 +193,8 @@ export function toUpdateDTO(
   data: ApplicationFormData,
 ): UpdateJobApplicationDTO {
   return {
-    resumeId: data.resumeId || undefined,
+    // 空串表示解绑关联（后端语义），避免残留已删除简历的失效引用
+    resumeId: data.resumeId ?? '',
     company: data.company,
     jobTitle: data.position,
     jobDescription: data.jdText,

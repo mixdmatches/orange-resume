@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, h } from 'vue'
 import { useRouter } from 'vue-router'
+import { message } from 'ant-design-vue'
 import {
   ArrowRightOutlined,
   DeleteOutlined,
@@ -10,10 +11,13 @@ import {
 import type { ApplicationStatus, JobApplication } from '@/types/job-track'
 import { STATUS_LIST } from '@/constants/job-track'
 import { formatDate, getNextStatus, getStatusMeta } from '@/utils/job-track'
+import { getResumeByIdApi } from '@/api/resume'
 
 const props = defineProps<{
   open: boolean
   application: JobApplication | null
+  /** 状态变更请求中：禁用操作，防止重复点击 */
+  changing?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -35,28 +39,39 @@ const nextStatus = computed(() =>
   props.application ? getNextStatus(props.application.status) : null,
 )
 
-/** 状态切换下拉选项（排除当前状态） */
+/** 状态切换下拉选项：全部状态可选，当前状态置灰；保留在列表中以便选中值匹配到中文标签 */
 const statusOptions = computed(() =>
-  STATUS_LIST.filter(s => s.key !== props.application?.status),
+  STATUS_LIST.map(s => ({
+    label: s.label,
+    value: s.key,
+    disabled: s.key === props.application?.status,
+  })),
 )
 
-/** 跳转到关联简历的编辑页 */
-function jumpToResume() {
+/** 跳转到关联简历的编辑页：先静默校验简历是否还在，已删除则提示且不跳转 */
+async function jumpToResume() {
   const id = props.application?.resumeId
   if (!id) return
+  try {
+    // silent：存在性校验失败由这里给明确提示，避免重复弹通用错误
+    await getResumeByIdApi(id, { silent: true })
+  } catch {
+    message.warning('关联的简历已被删除，可在「编辑」中重新关联')
+    return
+  }
   router.push(`/edit-resume/${id}`)
   emit('update:open', false)
 }
 
 /** 推进到下一状态 */
 function handleAdvance() {
-  if (!props.application || !nextStatus.value) return
+  if (!props.application || !nextStatus.value || props.changing) return
   emit('change-status', props.application.id, nextStatus.value)
 }
 
 /** 下拉任意切换状态 */
 function handleStatusChange(status: ApplicationStatus) {
-  if (!props.application) return
+  if (!props.application || props.changing) return
   emit('change-status', props.application.id, status)
 }
 </script>
@@ -144,6 +159,8 @@ function handleStatusChange(status: ApplicationStatus) {
           v-if="nextStatus"
           type="primary"
           :icon="h(ArrowRightOutlined)"
+          :loading="changing"
+          :disabled="changing"
           @click="handleAdvance"
         >
           推进到{{ getStatusMeta(nextStatus).label }}
@@ -151,17 +168,23 @@ function handleStatusChange(status: ApplicationStatus) {
         <a-select
           :value="application.status"
           style="width: 140px"
-          :options="statusOptions.map(s => ({ label: s.label, value: s.key }))"
+          :options="statusOptions"
           placeholder="切换状态"
+          :disabled="changing"
           @change="handleStatusChange"
         />
         <div class="footer-spacer" />
-        <a-button :icon="h(EditOutlined)" @click="emit('edit', application)">
+        <a-button
+          :icon="h(EditOutlined)"
+          :disabled="changing"
+          @click="emit('edit', application)"
+        >
           编辑
         </a-button>
         <a-button
           danger
           :icon="h(DeleteOutlined)"
+          :disabled="changing"
           @click="emit('delete', application)"
         >
           删除

@@ -10,6 +10,8 @@ const props = defineProps<{
   open: boolean
   /** 编辑时传入原记录，新建时为 null */
   initialData?: JobApplication | null
+  /** 提交中：OK 按钮显示 loading，防止重复提交 */
+  submitting?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -19,6 +21,8 @@ const emit = defineEmits<{
 
 const resumeOptions = ref<ResumeSummary[]>([])
 const loadingResume = ref(false)
+/** 关联简历已被删除时的原名称，用于在表单顶部提示 */
+const removedResumeName = ref('')
 /** a-form 实例，用于提交前校验 */
 const formRef = ref()
 
@@ -51,6 +55,13 @@ async function loadResumes() {
   try {
     const res = await getResumeListApi()
     resumeOptions.value = res.list
+    // 编辑场景：关联的简历已被删除，自动解除关联并提示，避免保存时后端报错
+    const rid = form.value.resumeId
+    if (rid && !res.list.some(r => r.id === rid)) {
+      removedResumeName.value = form.value.resumeTitle || '原简历'
+      form.value.resumeId = ''
+      form.value.resumeTitle = ''
+    }
   } catch {
     resumeOptions.value = []
   } finally {
@@ -63,6 +74,7 @@ watch(
   () => props.open,
   open => {
     if (!open) return
+    removedResumeName.value = ''
     loadResumes()
     if (props.initialData) {
       form.value = { ...props.initialData }
@@ -87,7 +99,8 @@ watch(
 )
 
 /** 选中简历后同步冗余标题，避免渲染时反复查询 */
-function onResumeChange(id: string) {
+function onResumeChange(id?: string) {
+  form.value.resumeId = id ?? ''
   form.value.resumeTitle =
     resumeOptions.value.find(r => r.id === id)?.title ?? ''
 }
@@ -102,6 +115,8 @@ async function handleOk() {
   form.value.company = form.value.company.trim()
   form.value.position = form.value.position.trim()
   form.value.applyDate = applyDateValue.value.valueOf()
+  // allow-clear 会置为 undefined，统一成空串（更新时代表解绑）
+  form.value.resumeId = form.value.resumeId ?? ''
   emit('submit', { ...form.value }, props.initialData?.id)
   // 是否关闭弹窗由父组件在提交成功后控制，失败时保留表单
 }
@@ -113,6 +128,7 @@ async function handleOk() {
     :title="isEdit ? '编辑投递记录' : '新建投递记录'"
     centered
     :mask-closable="false"
+    :confirm-loading="submitting"
     @update:open="emit('update:open', $event)"
     @ok="handleOk"
   >
@@ -123,6 +139,13 @@ async function handleOk() {
       layout="vertical"
       class="app-form"
     >
+      <a-alert
+        v-if="removedResumeName"
+        type="warning"
+        show-icon
+        class="app-form__alert"
+        :message="`关联的简历「${removedResumeName}」已被删除，已自动解除关联，可重新选择`"
+      />
       <a-form-item label="关联简历版本" name="resumeId">
         <a-select
           v-model:value="form.resumeId"
@@ -201,5 +224,9 @@ async function handleOk() {
 <style scoped lang="scss">
 .app-form {
   margin-top: var(--space-2);
+}
+
+.app-form__alert {
+  margin-bottom: var(--space-4);
 }
 </style>
