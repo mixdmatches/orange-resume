@@ -19,6 +19,10 @@ const detailOpen = ref(false)
 const detailApp = ref<JobApplication | null>(null)
 const deleteOpen = ref(false)
 const deleteTarget = ref<JobApplication | null>(null)
+// ========== 请求中状态：禁用按钮，防止弱网下重复提交 ==========
+const submitting = ref(false) // 表单提交中
+const deleting = ref(false) // 删除中
+const changingStatus = ref(false) // 状态切换中
 
 /** 进入页面时加载看板与统计 */
 onMounted(() => {
@@ -51,6 +55,8 @@ async function openDetail(app: JobApplication) {
 
 /** 提交表单：新增或更新，成功后关闭弹窗（失败保留表单便于修改） */
 async function handleSubmit(data: ApplicationFormData, id?: string) {
+  if (submitting.value) return
+  submitting.value = true
   try {
     if (id) {
       await store.updateApplication(id, data)
@@ -62,6 +68,8 @@ async function handleSubmit(data: ApplicationFormData, id?: string) {
     formOpen.value = false
   } catch {
     // 请求层已统一提示错误，表单保持打开
+  } finally {
+    submitting.value = false
   }
 }
 
@@ -70,6 +78,8 @@ async function handleChangeStatus(
   id: string,
   status: ApplicationFormData['status'],
 ) {
+  if (changingStatus.value) return
+  changingStatus.value = true
   try {
     await store.changeStatus(id, status)
     if (detailApp.value?.id === id) {
@@ -77,6 +87,8 @@ async function handleChangeStatus(
     }
   } catch {
     // 请求层已统一提示错误
+  } finally {
+    changingStatus.value = false
   }
 }
 
@@ -88,7 +100,8 @@ function requestDelete(app: JobApplication) {
 
 /** 确认删除：同步关闭可能打开的详情抽屉 */
 async function confirmDelete() {
-  if (!deleteTarget.value) return
+  if (!deleteTarget.value || deleting.value) return
+  deleting.value = true
   const id = deleteTarget.value.id
   try {
     await store.deleteApplication(id)
@@ -101,6 +114,8 @@ async function confirmDelete() {
     message.success('已删除投递记录')
   } catch {
     // 请求层已统一提示错误
+  } finally {
+    deleting.value = false
   }
 }
 </script>
@@ -141,16 +156,19 @@ async function confirmDelete() {
     <StatsPanel />
 
     <!-- ============ 看板 ============ -->
-    <KanbanBoard
-      @open-detail="openDetail"
-      @open-edit="openEdit"
-      @request-delete="requestDelete"
-    />
+    <a-spin :spinning="store.loading">
+      <KanbanBoard
+        @open-detail="openDetail"
+        @open-edit="openEdit"
+        @request-delete="requestDelete"
+      />
+    </a-spin>
 
     <!-- ============ 新建 / 编辑表单弹窗 ============ -->
     <ApplicationFormModal
       v-model:open="formOpen"
       :initial-data="editingApp"
+      :submitting="submitting"
       @submit="handleSubmit"
     />
 
@@ -158,6 +176,7 @@ async function confirmDelete() {
     <ApplicationDetailDrawer
       v-model:open="detailOpen"
       :application="detailApp"
+      :changing="changingStatus"
       @edit="openEdit"
       @delete="requestDelete"
       @change-status="handleChangeStatus"
@@ -168,6 +187,7 @@ async function confirmDelete() {
       v-model:open="deleteOpen"
       title="删除投递记录"
       centered
+      :confirm-loading="deleting"
       @ok="confirmDelete"
     >
       <p>
