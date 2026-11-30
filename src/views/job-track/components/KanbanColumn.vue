@@ -35,9 +35,10 @@ onMounted(() => {
     onEnd: (evt: SortableEvent) => {
       const id = evt.item.dataset.id
       const toStatus = (evt.to as HTMLElement).dataset.status
-      if (id && toStatus) {
-        emit('drop', id, toStatus as ApplicationStatus)
-      }
+      const fromStatus = (evt.from as HTMLElement).dataset.status
+      // 同列拖拽不触发状态变更，避免无意义请求
+      if (!id || !toStatus || fromStatus === toStatus) return
+      emit('drop', id, toStatus as ApplicationStatus)
     },
   })
 })

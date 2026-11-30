@@ -15,9 +15,18 @@ const emit = defineEmits<{
   'request-delete': [application: JobApplication]
 }>()
 
-/** 拖拽跨列：直接更新状态，由 store 触发重渲染 */
-function handleDrop(id: string, status: ApplicationStatus) {
-  store.changeStatus(id, status)
+/** 拖拽跨列：接口成功后由 store 刷新；失败则重新拉取回滚视图，避免卡片停在错误列 */
+async function handleDrop(id: string, status: ApplicationStatus) {
+  try {
+    await store.changeStatus(id, status)
+  } catch {
+    // 接口层已统一提示错误，这里拉回真实数据把卡片复位
+    try {
+      await store.refresh()
+    } catch {
+      // 回滚请求也失败时忽略，避免二次报错
+    }
+  }
 }
 </script>
 

@@ -65,15 +65,20 @@ export const useJobTrackStore = defineStore('job-track', () => {
   const stats = ref<JobTrackStats>(emptyStats())
   /** 所有记录缓存（看板各列扁平化） */
   const applications = ref<JobApplication[]>([])
+  /** 请求序号：并发请求时只认最后一次，避免旧响应覆盖新数据 */
+  let refreshSeq = 0
 
   /** 拉取看板 + 统计（并发），并扁平化缓存所有记录 */
   async function refresh() {
+    const seq = ++refreshSeq
     loading.value = true
     try {
       const [board, statsVO] = await Promise.all([
         getBoardApi(staleThresholdDays.value),
         getStatsApi(staleThresholdDays.value),
       ])
+      // 期间已发起更新的请求，丢弃本次过期结果
+      if (seq !== refreshSeq) return
       const groups = STATUS_LIST.map(meta => {
         const col = board.columns?.find(c => c.status === meta.key)
         return { meta, list: (col?.items ?? []).map(mapVOToApplication) }
@@ -82,7 +87,7 @@ export const useJobTrackStore = defineStore('job-track', () => {
       applications.value = groups.flatMap(g => g.list)
       stats.value = mapStatsVO(statsVO, board.staleCount ?? 0)
     } finally {
-      loading.value = false
+      if (seq === refreshSeq) loading.value = false
     }
   }
 
