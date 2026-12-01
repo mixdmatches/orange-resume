@@ -52,6 +52,7 @@ export async function* agentChatStreamApi(
       errorPrefix: 'Agent 对话失败',
       signal,
       onRetry,
+      isComplete: event => event.type === 'done' || event.type === 'error',
     },
   )) {
     // 后端 SSE 帧结构就是 AgentSseEvent，直接透传

@@ -2,10 +2,6 @@ import storage from '@/utils/storage.ts'
 import { ACCESS_TOKEN_KEY } from '@/utils/request.ts'
 import { ErrorCode } from '@/types/code.ts'
 
-/* ============================================================
-   常量配置
-   ============================================================ */
-
 /** 最大重试次数 */
 const MAX_RETRIES = 3
 
@@ -24,10 +20,6 @@ const FIRST_BYTE_TIMEOUT_MS = 15000
 /** 包间超时：两帧之间最长等待时间 */
 const INTER_MESSAGE_TIMEOUT_MS = 30000
 
-/* ============================================================
-   类型定义
-   ============================================================ */
-
 export interface SseRetryInfo {
   retryCount: number
   nextDelayMs: number
@@ -38,6 +30,7 @@ export interface FetchSseOptions {
   errorPrefix?: string
   signal?: AbortSignal
   onRetry?: (info: SseRetryInfo) => void
+  isComplete?: (event: Record<string, unknown>) => boolean
 }
 
 /**
@@ -195,6 +188,7 @@ async function* readSseStream(
   }
 
   let response: Response
+  // eslint-disable-next-line no-useless-catch
   try {
     response = await fetchWithConnectTimeout(
       `${url}${path}`,
@@ -232,6 +226,7 @@ async function* readSseStream(
   let buffer = ''
   let eventCount = 0
   let firstByteReceived = false
+  let streamEnded = false
 
   // 首包超时定时器
   let firstByteTimer: ReturnType<typeof setTimeout> | null = null
@@ -255,6 +250,7 @@ async function* readSseStream(
   try {
     while (true) {
       let result: ReadableStreamReadResult<Uint8Array>
+      // eslint-disable-next-line no-useless-catch
       try {
         result = await reader.read()
       } catch (error) {
@@ -263,7 +259,10 @@ async function* readSseStream(
       }
 
       const { done, value } = result
-      if (done) break
+      if (done) {
+        streamEnded = true
+        break
+      }
 
       // 收到数据，清除首包超时定时器
       if (!firstByteReceived) {
@@ -288,8 +287,13 @@ async function* readSseStream(
         if (!trimmed || !trimmed.startsWith('data:')) continue
 
         try {
-          yield JSON.parse(trimmed.slice(5).trim())
+          const event = JSON.parse(trimmed.slice(5).trim()) as Record<
+            string,
+            unknown
+          >
           eventCount++
+          yield event
+          if (opts.isComplete?.(event)) return eventCount
         } catch {
           continue
         }
@@ -299,6 +303,7 @@ async function* readSseStream(
     // 清理定时器
     if (firstByteTimer) clearTimeout(firstByteTimer)
     if (interMessageTimer) clearTimeout(interMessageTimer)
+    if (!streamEnded) internalController.abort()
     reader.releaseLock()
   }
 
@@ -427,6 +432,7 @@ export async function* streamSse(
     errorPrefix: 'AI 流式请求失败',
     signal,
     onRetry,
+    isComplete: event => event.done === true || typeof event.error === 'string',
   })) {
     const parsed = event as { content?: string; done?: boolean; error?: string }
     // 后端中途出错（以 200 响应写入 error 事件）

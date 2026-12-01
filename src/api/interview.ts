@@ -41,7 +41,15 @@ export async function* interviewStartApi(
   for await (const event of fetchSseEvents(
     `/interviews/${interviewId}/start`,
     data,
-    { errorPrefix: '面试请求失败', signal, onRetry },
+    {
+      errorPrefix: '面试请求失败',
+      signal,
+      onRetry,
+      isComplete: event =>
+        event.event === 'question_done' ||
+        event.event === 'done' ||
+        event.event === 'error',
+    },
   )) {
     yield event as InterviewSseEvent
   }
@@ -79,7 +87,15 @@ export async function* interviewAskApi(
   for await (const event of fetchSseEvents(
     `/interviews/${interviewId}/ask`,
     {},
-    { errorPrefix: '获取下一题失败', signal, onRetry },
+    {
+      errorPrefix: '获取下一题失败',
+      signal,
+      onRetry,
+      isComplete: event =>
+        event.event === 'question_done' ||
+        event.event === 'done' ||
+        event.event === 'error',
+    },
   )) {
     yield event as InterviewSseEvent
   }
@@ -101,7 +117,12 @@ export async function* interviewFinishApi(
   for await (const event of fetchSseEvents(
     `/interviews/${interviewId}/finish`,
     data,
-    { errorPrefix: '提前结束面试失败', signal, onRetry },
+    {
+      errorPrefix: '提前结束面试失败',
+      signal,
+      onRetry,
+      isComplete: event => event.event === 'done' || event.event === 'error',
+    },
   )) {
     yield event as InterviewSseEvent
   }
