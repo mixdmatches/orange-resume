@@ -2,6 +2,7 @@
 import { computed, h, onMounted, ref } from 'vue'
 import {
   ApiOutlined,
+  DatabaseOutlined,
   FileTextOutlined,
   MailOutlined,
   SafetyOutlined,
@@ -12,17 +13,24 @@ import type { Resume } from '@/types/resume'
 import ApiKeySetting from './components/ApiKeySetting.vue'
 import InterviewHistoryList from './components/InterviewHistoryList.vue'
 import AccountSetting from './components/AccountSetting.vue'
+import PersonalArchive from './components/PersonalArchive.vue'
 
 const authStore = useAuthStore()
 
 /** 导航项定义：key 用于切换 activeTab，icon 用 h() 渲染 */
-type NavKey = 'ai-config' | 'history' | 'account'
+type NavKey = 'archive' | 'ai-config' | 'history' | 'account'
 const navItems: Array<{
   key: NavKey
   label: string
   desc: string
-  icon: () => any
+  icon: () => ReturnType<typeof h>
 }> = [
+  {
+    key: 'archive',
+    label: '个人档案',
+    desc: '管理可复用的简历内容',
+    icon: () => h(DatabaseOutlined),
+  },
   {
     key: 'ai-config',
     label: 'AI 配置商',
@@ -44,7 +52,7 @@ const navItems: Array<{
 ]
 
 /** 当前选中的导航项 */
-const activeTab = ref<NavKey>('ai-config')
+const activeTab = ref<NavKey>('archive')
 
 /** 用户名首字符作为头像兜底（无头像图片资源） */
 const avatarChar = computed(
@@ -96,7 +104,7 @@ onMounted(() => {
     <header class="page-header">
       <div>
         <h1 class="page-title">个人中心</h1>
-        <p class="page-subtitle">管理账号信息、AI 配置与面试记录</p>
+        <p class="page-subtitle">管理个人档案、账号信息、AI 配置与面试记录</p>
       </div>
     </header>
 
@@ -151,6 +159,19 @@ onMounted(() => {
 
       <!-- ===== 右侧内容区 ===== -->
       <main class="profile-content">
+        <!-- 个人档案 -->
+        <template v-if="activeTab === 'archive'">
+          <section class="content-card">
+            <div class="content-head">
+              <h2 class="content-title">个人档案</h2>
+              <p class="content-desc">
+                集中维护个人信息与经历，在多份简历中按需复用
+              </p>
+            </div>
+            <PersonalArchive />
+          </section>
+        </template>
+
         <!-- AI 配置商 -->
         <template v-if="activeTab === 'ai-config'">
           <section class="content-card">

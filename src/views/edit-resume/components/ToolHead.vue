@@ -9,6 +9,7 @@ import {
   BarChartOutlined,
   RobotOutlined,
   CameraOutlined,
+  DatabaseOutlined,
 } from '@ant-design/icons-vue'
 import { exportResumeToBrowserPrint } from '@/utils/print'
 import ThemeIcon from '@/components/ThemeIcon.vue'
@@ -25,6 +26,9 @@ import type { Resume } from '@/types/resume'
 import templates from '@/template'
 import TemplateThumb from '@/components/TemplateThumb.vue'
 import type { CloudSyncStatus } from '@/stores/sync'
+import PersonalArchiveImportModal from './PersonalArchiveImportModal.vue'
+import { generateUUID } from '@/utils/uuid'
+import type { PersonalArchive } from '@/service/personalArchive'
 
 const props = defineProps<{
   canUndo: boolean
@@ -48,6 +52,56 @@ const handleOpenIdCard = () => {
 }
 
 const resume: Resume = inject('resume') as Resume
+const archiveImportOpen = ref(false)
+
+const ensureMenuSection = (id: string, title: string) => {
+  if (resume.menuSections.some(section => section.id === id)) return
+  resume.menuSections.push({
+    id,
+    title,
+    order: String(resume.menuSections.length + 1),
+  })
+}
+
+const toResumeHtml = (text: string) => {
+  const escapedText = text.replace(/[&<>"]/g, character => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+    }
+    return entities[character]
+  })
+
+  if (!escapedText.trim()) return ''
+  return escapedText
+    .split(/\r?\n/)
+    .map(line => `<p>${line || '&nbsp;'}</p>`)
+    .join('')
+}
+
+const handleArchiveImport = (
+  payload: Partial<Pick<PersonalArchive, 'basic' | 'educations' | 'skills'>>,
+) => {
+  if (payload.basic) {
+    ensureMenuSection('basic', '基本信息')
+    Object.assign(resume.basic, payload.basic)
+  }
+  if (payload.educations) {
+    ensureMenuSection('education', '教育经历')
+    resume.educations = payload.educations.map(item => ({
+      ...item,
+      id: generateUUID(),
+      description: toResumeHtml(item.description),
+    }))
+  }
+  if (payload.skills !== undefined) {
+    ensureMenuSection('skills', '个人技能')
+    resume.skills = toResumeHtml(payload.skills)
+  }
+  message.success('个人档案内容已导入')
+}
 
 /** 当前简历的纯文本形式（传给 AI 助手供 Agent 工具调用） */
 const resumeText = computed(() => JSON.stringify(resume))
@@ -207,6 +261,10 @@ const handleAiDrawerAfterOpenChange = (open: boolean) => {
 
     <!-- ============ 右侧：模板 / 分析 / AI 工具 / 导出 / 主题 ============ -->
     <div class="tools">
+      <a-button class="ghost-btn" @click="archiveImportOpen = true">
+        <DatabaseOutlined />
+        档案导入
+      </a-button>
       <a-tooltip title="切换模板">
         <button class="icon-btn" @click="handleChangeTemplate">
           <line-md-arrows-horizontal />
@@ -343,6 +401,11 @@ const handleAiDrawerAfterOpenChange = (open: boolean) => {
 
   <!-- 证件照制作弹窗 -->
   <IdCardMaker v-model:open="idCardOpen" />
+
+  <PersonalArchiveImportModal
+    v-model:open="archiveImportOpen"
+    @apply="handleArchiveImport"
+  />
 </template>
 
 <style scoped lang="scss">
