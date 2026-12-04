@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, h, onMounted, ref } from 'vue'
 import {
-  ApiOutlined,
   DatabaseOutlined,
   FileTextOutlined,
   MailOutlined,
@@ -10,7 +9,6 @@ import {
 import { useAuthStore } from '@/stores/auth'
 import { listResumes } from '@/service/resumeRepository'
 import type { Resume } from '@/types/resume'
-import ApiKeySetting from './components/ApiKeySetting.vue'
 import InterviewHistoryList from './components/InterviewHistoryList.vue'
 import AccountSetting from './components/AccountSetting.vue'
 import PersonalArchive from './components/PersonalArchive.vue'
@@ -18,7 +16,7 @@ import PersonalArchive from './components/PersonalArchive.vue'
 const authStore = useAuthStore()
 
 /** 导航项定义：key 用于切换 activeTab，icon 用 h() 渲染 */
-type NavKey = 'archive' | 'ai-config' | 'history' | 'account'
+type NavKey = 'archive' | 'history' | 'account'
 const navItems: Array<{
   key: NavKey
   label: string
@@ -30,12 +28,6 @@ const navItems: Array<{
     label: '个人档案',
     desc: '管理可复用的简历内容',
     icon: () => h(DatabaseOutlined),
-  },
-  {
-    key: 'ai-config',
-    label: 'AI 配置商',
-    desc: '模型 API Key',
-    icon: () => h(ApiOutlined),
   },
   {
     key: 'history',
@@ -104,7 +96,7 @@ onMounted(() => {
     <header class="page-header">
       <div>
         <h1 class="page-title">个人中心</h1>
-        <p class="page-subtitle">管理个人档案、账号信息、AI 配置与面试记录</p>
+        <p class="page-subtitle">管理个人档案、账号信息与面试记录</p>
       </div>
     </header>
 
@@ -169,19 +161,6 @@ onMounted(() => {
               </p>
             </div>
             <PersonalArchive />
-          </section>
-        </template>
-
-        <!-- AI 配置商 -->
-        <template v-if="activeTab === 'ai-config'">
-          <section class="content-card">
-            <div class="content-head">
-              <h2 class="content-title">AI 配置商</h2>
-              <p class="content-desc">
-                配置模型厂商 API Key 与使用偏好，AI 工具将按此调用大模型服务
-              </p>
-            </div>
-            <api-key-setting />
           </section>
         </template>
 

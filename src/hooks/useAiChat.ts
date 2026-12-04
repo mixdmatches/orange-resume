@@ -7,7 +7,6 @@ import {
   listChatSesstionsApi,
   listSessionMessagesApi,
 } from '@/api'
-import { ensureAiProviderReady } from '@/utils/ai-ready'
 import type { ChatMessage, ToolCallInfo } from '@/types/ai'
 import type { AiSession } from '@/types/ai-sesstion'
 import type { Resume } from '@/types/resume'
@@ -42,8 +41,6 @@ export function useAiChat(
 
   const sessionList = ref<AiSession[]>([])
 
-  const dropdownVisible = ref(false)
-
   /** 当前重试状态（网络波动时展示重试提示） */
   const retryInfo = ref<SseRetryInfo | null>(null)
 
@@ -65,11 +62,10 @@ export function useAiChat(
 
   const renderMd = (text: string) => md.render(text)
 
-  /** 刷新历史会话列表，同时清空当前消息 */
+  /** 拉取历史会话列表（不清空当前对话） */
   const refreshSessionList = async () => {
     const res = await listChatSesstionsApi(resume.id)
     sessionList.value = res || []
-    messages.value = []
   }
 
   /**
@@ -103,9 +99,14 @@ export function useAiChat(
     scrollToBottom()
   }
 
-  /** 删除指定会话并刷新列表 */
+  /** 删除指定会话并刷新列表；若删除的是当前会话则回到空对话 */
   const handleDeleteSession = async (id: string) => {
+    if (chatControllers.has(id)) chatControllers.get(id)?.abort()
     await deleteAiSessionApi(id)
+    if (sessionId.value === id) {
+      sessionId.value = null
+      messages.value = []
+    }
     await refreshSessionList()
   }
 
@@ -131,7 +132,6 @@ export function useAiChat(
   const handleSend = async () => {
     const input = userInput.value.trim()
     if (!input || loading.value) return
-    if (!(await ensureAiProviderReady())) return
 
     messages.value.push({ role: 'user', content: input })
     userInput.value = ''
@@ -236,7 +236,6 @@ export function useAiChat(
     userInput,
     sessionId,
     sessionList,
-    dropdownVisible,
     loading,
     hasMessages,
     retryInfo,

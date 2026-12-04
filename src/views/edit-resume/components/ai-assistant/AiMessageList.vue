@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
 import {
+  AimOutlined,
+  AudioOutlined,
+  BarChartOutlined,
+  FileSearchOutlined,
   RobotOutlined,
   StopOutlined,
   RightOutlined,
@@ -10,6 +14,9 @@ import type { ChatMessage, SuggestionItem } from '@/types/ai'
 import ToolCallCard from './ToolCallCard.vue'
 import SuggestionCard from './SuggestionCard.vue'
 import { parseMessageSegments } from '@/utils/parseSuggestion'
+
+/** 快捷指令 key（点击行为待定，仅用于标识卡片） */
+type QuickActionKey = 'analysis' | 'jobMatch' | 'grammar' | 'selfIntro'
 
 const props = defineProps<{
   messages: ChatMessage[]
@@ -21,6 +28,44 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'applySuggestion', item: SuggestionItem): void
 }>()
+
+/** 快捷指令配置：展示在欢迎页，点击行为待定 */
+const QUICK_ACTIONS: Array<{
+  key: QuickActionKey
+  label: string
+  desc: string
+  icon: typeof RobotOutlined
+}> = [
+  {
+    key: 'analysis',
+    label: '简历分析',
+    desc: '完成度与 AI 评分',
+    icon: BarChartOutlined,
+  },
+  {
+    key: 'jobMatch',
+    label: '岗位匹配',
+    desc: '对比目标 JD',
+    icon: AimOutlined,
+  },
+  {
+    key: 'grammar',
+    label: '语法纠错',
+    desc: '错别字与语病',
+    icon: FileSearchOutlined,
+  },
+  {
+    key: 'selfIntro',
+    label: '自我介绍',
+    desc: '生成面试介绍',
+    icon: AudioOutlined,
+  },
+]
+
+/** 快捷卡片点击行为待定，暂不执行任何操作 */
+const handleQuickClick = () => {
+  // TODO: 快捷卡片点击交互待定
+}
 
 /** 滚动容器 DOM 引用 */
 const listRef = ref<HTMLElement | null>(null)
@@ -67,6 +112,23 @@ const getMessageSegments = (content: string) => parseMessageSegments(content)
       <p class="welcome-desc">
         可以问我简历优化建议、项目怎么写、技能怎么描述等问题
       </p>
+
+      <!-- 快捷指令：在对话中打开对应 AI 工具卡片 -->
+      <div class="quick-actions">
+        <button
+          v-for="action in QUICK_ACTIONS"
+          :key="action.key"
+          type="button"
+          class="quick-action"
+          @click="handleQuickClick()"
+        >
+          <span class="quick-icon"><component :is="action.icon" /></span>
+          <span class="quick-text">
+            <span class="quick-label">{{ action.label }}</span>
+            <span class="quick-desc">{{ action.desc }}</span>
+          </span>
+        </button>
+      </div>
     </div>
 
     <!-- 消息气泡 -->
@@ -212,6 +274,63 @@ const getMessageSegments = (content: string) => parseMessageSegments(content)
     margin: 0;
     line-height: 1.6;
     max-width: 280px;
+  }
+
+  /* 快捷指令网格 */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+    width: 100%;
+    max-width: 320px;
+    margin-top: 0.6rem;
+  }
+
+  .quick-action {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.6rem;
+    background: var(--color-surface);
+    cursor: pointer;
+    text-align: left;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease;
+
+    &:hover {
+      border-color: var(--color-primary);
+      background: var(--color-primary-bg);
+    }
+
+    .quick-icon {
+      display: flex;
+      flex-shrink: 0;
+      font-size: 1rem;
+      color: var(--color-primary);
+    }
+
+    .quick-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .quick-label {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .quick-desc {
+      font-size: calc(var(--text-xs) * 0.85);
+      color: var(--color-text-tertiary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 }
 

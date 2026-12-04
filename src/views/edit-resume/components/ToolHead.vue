@@ -6,18 +6,13 @@ import {
   DownOutlined,
   UndoOutlined,
   RedoOutlined,
-  BarChartOutlined,
   RobotOutlined,
   CameraOutlined,
   DatabaseOutlined,
 } from '@ant-design/icons-vue'
 import { exportResumeToBrowserPrint } from '@/utils/print'
 import ThemeIcon from '@/components/ThemeIcon.vue'
-import ResumeAnalysis from './ResumeAnalysis.vue'
 import AiAssistant from './AiAssistant.vue'
-import GrammarCheck from './GrammarCheck.vue'
-import SelfIntro from './SelfIntro.vue'
-import JobMatch from './JobMatch.vue'
 import IdCardMaker from './IdCardMaker.vue'
 import { message } from 'ant-design-vue'
 import dayjs from 'dayjs'
@@ -171,48 +166,12 @@ const afterOpenChange = (open: boolean) => {
   drawerOpen.value = open
 }
 
-/** 数据分析抽屉开关 */
-const analysisDrawerOpen = ref(false)
-
-/** 打开简历数据分析抽屉 */
-const handleOpenAnalysis = () => {
-  analysisDrawerOpen.value = true
-}
-
-/** 数据分析抽屉关闭回调 */
-const handleAnalysisAfterOpenChange = (open: boolean) => {
-  analysisDrawerOpen.value = open
-}
-
-/** AI 工具子功能枚举（不含 assistant，assistant 走独立对话框） */
-type AiToolKey = 'jobMatch' | 'selfIntro' | 'grammar'
-
-/** AI 工具抽屉开关 */
-const aiDrawerOpen = ref(false)
-
-/** 当前激活的 AI 工具子功能 */
-const activeAiTool = ref<AiToolKey>('jobMatch')
-
 /** 智能助手对话框开关 */
 const aiAssistantOpen = ref(false)
-
-/**
- * 打开 AI 工具抽屉并切换到指定子功能
- * @param tool - 子功能 key
- */
-const handleOpenAiTool = (tool: AiToolKey) => {
-  activeAiTool.value = tool
-  aiDrawerOpen.value = true
-}
 
 /** 打开智能助手对话框 */
 const handleOpenAssistant = () => {
   aiAssistantOpen.value = true
-}
-
-/** AI 工具抽屉关闭回调 */
-const handleAiDrawerAfterOpenChange = (open: boolean) => {
-  aiDrawerOpen.value = open
 }
 </script>
 
@@ -259,7 +218,7 @@ const handleAiDrawerAfterOpenChange = (open: boolean) => {
       </div>
     </div>
 
-    <!-- ============ 右侧：模板 / 分析 / AI 工具 / 导出 / 主题 ============ -->
+    <!-- ============ 右侧：档案导入 / 模板 / 证件照 / 智能助手 / 导出 / 主题 ============ -->
     <div class="tools">
       <a-button class="ghost-btn" @click="archiveImportOpen = true">
         <DatabaseOutlined />
@@ -270,11 +229,6 @@ const handleAiDrawerAfterOpenChange = (open: boolean) => {
           <line-md-arrows-horizontal />
         </button>
       </a-tooltip>
-      <a-tooltip title="数据分析">
-        <button class="icon-btn" @click="handleOpenAnalysis">
-          <BarChartOutlined />
-        </button>
-      </a-tooltip>
       <a-tooltip title="证件照制作">
         <button class="icon-btn" @click="handleOpenIdCard">
           <CameraOutlined />
@@ -283,27 +237,10 @@ const handleAiDrawerAfterOpenChange = (open: boolean) => {
 
       <span class="divider-v"></span>
 
-      <a-dropdown>
-        <a-button class="ghost-btn">
-          <RobotOutlined />
-          AI 工具
-          <DownOutlined class="btn-caret" />
-        </a-button>
-        <template #overlay>
-          <a-menu>
-            <a-menu-item @click="handleOpenAssistant"> 智能助手 </a-menu-item>
-            <a-menu-item @click="handleOpenAiTool('jobMatch')">
-              岗位匹配
-            </a-menu-item>
-            <a-menu-item @click="handleOpenAiTool('selfIntro')">
-              自我介绍
-            </a-menu-item>
-            <a-menu-item @click="handleOpenAiTool('grammar')">
-              语法纠错
-            </a-menu-item>
-          </a-menu>
-        </template>
-      </a-dropdown>
+      <a-button class="ghost-btn" @click="handleOpenAssistant">
+        <RobotOutlined />
+        智能助手
+      </a-button>
 
       <a-dropdown>
         <a-button type="primary" class="primary-btn">
@@ -357,43 +294,6 @@ const handleAiDrawerAfterOpenChange = (open: boolean) => {
         </div>
       </div>
     </a-radio-group>
-  </a-drawer>
-
-  <!-- 数据分析抽屉 -->
-  <a-drawer
-    v-model:open="analysisDrawerOpen"
-    title="简历数据分析"
-    placement="right"
-    width="480px"
-    @after-open-change="handleAnalysisAfterOpenChange"
-  >
-    <ResumeAnalysis />
-  </a-drawer>
-
-  <!-- AI 工具抽屉 -->
-  <a-drawer
-    v-model:open="aiDrawerOpen"
-    title="AI 工具"
-    placement="right"
-    width="480px"
-    @after-open-change="handleAiDrawerAfterOpenChange"
-  >
-    <a-tabs
-      v-model:active-key="activeAiTool"
-      size="middle"
-      tab-position="top"
-      class="ai-tool-tabs"
-    >
-      <a-tab-pane key="jobMatch" tab="岗位匹配">
-        <JobMatch />
-      </a-tab-pane>
-      <a-tab-pane key="selfIntro" tab="自我介绍">
-        <SelfIntro />
-      </a-tab-pane>
-      <a-tab-pane key="grammar" tab="语法纠错">
-        <GrammarCheck />
-      </a-tab-pane>
-    </a-tabs>
   </a-drawer>
 
   <!-- 智能助手可拖拽对话框 -->

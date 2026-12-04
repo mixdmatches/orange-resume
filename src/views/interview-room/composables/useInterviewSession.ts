@@ -12,7 +12,6 @@ import {
   submitAnswerApi,
 } from '@/api'
 import { DEFAULT_QUESTION_COUNT } from '@/stores/interview'
-import { ensureAiProviderReady } from '@/utils/ai-ready'
 import type { SseRetryInfo } from '@/utils/ai-sse-util.ts'
 
 export type InterviewPhase = 'idle' | 'interviewing' | 'finished'
@@ -215,8 +214,6 @@ export const useInterviewSession = (options: {
       throw new Error('简历数据缺失，请返回重新选择简历')
     }
     if (thinking.value) return
-    // AI 服务就绪预检查：未选择服务商或未配置 Key 时提示并中止
-    if (!(await ensureAiProviderReady())) return
 
     thinking.value = true
     phase.value = 'interviewing'
@@ -283,8 +280,6 @@ export const useInterviewSession = (options: {
       throw new Error('面试会话未初始化，请重新开始面试')
     }
 
-    if (!(await ensureAiProviderReady())) return { needFinish: false }
-
     pushMessage('candidate', text)
     thinking.value = true
 
@@ -349,9 +344,6 @@ export const useInterviewSession = (options: {
     if (!interviewId.value) {
       throw new Error('面试会话未初始化')
     }
-
-    // AI 服务就绪预检查：未选择服务商或未配置 Key 时提示并中止
-    if (!(await ensureAiProviderReady())) return
 
     finishing = true
     try {

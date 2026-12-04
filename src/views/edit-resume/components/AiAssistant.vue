@@ -8,6 +8,7 @@ import type { Resume } from '@/types/resume'
 import type { SuggestionItem } from '@/types/ai'
 import AiAssistantHeader from './ai-assistant/AiAssistantHeader.vue'
 import AiMessageList from './ai-assistant/AiMessageList.vue'
+import AiSessionHistory from './ai-assistant/AiSessionHistory.vue'
 
 const resume: Resume = inject('resume') as Resume
 
@@ -29,6 +30,9 @@ const {
 /** 消息列表组件实例引用，用于调用子组件暴露的 scrollToBottom */
 const messageListRef = ref<InstanceType<typeof AiMessageList> | null>(null)
 
+/** 是否展示历史会话视图 */
+const historyOpen = ref(false)
+
 const scrollToBottom = () => {
   messageListRef.value?.scrollToBottom()
 }
@@ -39,7 +43,6 @@ const {
   userInput,
   sessionId,
   sessionList,
-  dropdownVisible,
   loading,
   retryInfo,
   renderMd,
@@ -51,6 +54,23 @@ const {
   handleSend,
   handleStopStream,
 } = useAiChat(resume, toRef(props, 'resumeText'), scrollToBottom)
+
+/** 打开历史会话：先进入视图再拉取列表，避免请求失败时卡在对话页 */
+const handleOpenHistory = async () => {
+  if (minimized.value) toggleMinimize()
+  historyOpen.value = true
+  try {
+    await refreshSessionList()
+  } catch {
+    // 请求层已统一提示，这里保持空列表即可
+  }
+}
+
+/** 选择历史会话：加载消息后返回对话视图 */
+const handleSelectSession = async (id: string) => {
+  await handleSession(id)
+  historyOpen.value = false
+}
 
 /** 关闭面板 */
 const handleClose = () => emit('update:open', false)
@@ -122,20 +142,28 @@ const handleApplySuggestion = (item: SuggestionItem) => {
       }"
     >
       <AiAssistantHeader
-        v-model:dropdown-open="dropdownVisible"
+        v-if="!historyOpen"
         :minimized="minimized"
-        :session-list="sessionList"
-        :session-id="sessionId"
         @header-mousedown="handleHeaderMouseDown"
         @new-chat="handleNewChat"
-        @refresh-sessions="refreshSessionList"
-        @select-session="handleSession"
-        @delete-session="handleDeleteSession"
+        @open-history="handleOpenHistory"
         @toggle-minimize="toggleMinimize"
         @close="handleClose"
       />
 
-      <div v-show="!minimized" class="panel-body">
+      <!-- 历史会话视图 -->
+      <AiSessionHistory
+        v-else
+        :sessions="sessionList"
+        :session-id="sessionId"
+        @header-mousedown="handleHeaderMouseDown"
+        @select="handleSelectSession"
+        @delete="handleDeleteSession"
+        @back="historyOpen = false"
+        @close="handleClose"
+      />
+
+      <div v-show="!minimized && !historyOpen" class="panel-body">
         <AiMessageList
           ref="messageListRef"
           :messages="messages"
@@ -168,19 +196,19 @@ const handleApplySuggestion = (item: SuggestionItem) => {
         </div>
       </div>
 
-      <!-- 拉伸把手：最小化态隐藏 -->
+      <!-- 拉伸把手：最小化或历史视图时隐藏 -->
       <div
-        v-show="!minimized"
+        v-show="!minimized && !historyOpen"
         class="resize-handle resize-e"
         @mousedown="handleResizeMouseDown($event, 'e')"
       />
       <div
-        v-show="!minimized"
+        v-show="!minimized && !historyOpen"
         class="resize-handle resize-s"
         @mousedown="handleResizeMouseDown($event, 's')"
       />
       <div
-        v-show="!minimized"
+        v-show="!minimized && !historyOpen"
         class="resize-handle resize-se"
         @mousedown="handleResizeMouseDown($event, 'se')"
       />
