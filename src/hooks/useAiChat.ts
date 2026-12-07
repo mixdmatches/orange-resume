@@ -1,4 +1,4 @@
-import { computed, onUnmounted, reactive, ref, type Ref } from 'vue'
+import { computed, onUnmounted, reactive, ref } from 'vue'
 import MarkdownIt from 'markdown-it'
 import {
   agentChatStreamApi,
@@ -22,14 +22,9 @@ const TOOL_NAME_MAP: Record<string, string> = {
 /**
  * AI 对话核心逻辑：消息列表、会话管理、Agent 流式响应
  * @param resume 当前简历（用于创建会话、查询会话列表）
- * @param resumeText 简历纯文本（注入 Agent 上下文）
  * @param scrollToBottom 滚动到底部回调（由主组件注入，操作消息列表 DOM）
  */
-export function useAiChat(
-  resume: Resume,
-  resumeText: Ref<string>,
-  scrollToBottom: () => void,
-) {
+export function useAiChat(resume: Resume, scrollToBottom: () => void) {
   const messages = ref<ChatMessage[]>([])
   const userInput = ref('')
   const sessionId = ref<string | null>(null)
@@ -157,7 +152,7 @@ export function useAiChat(
 
       for await (const event of agentChatStreamApi(
         sid,
-        { content: input, resumeText: resumeText.value },
+        { content: input },
         controller.signal,
         handleRetry,
       )) {

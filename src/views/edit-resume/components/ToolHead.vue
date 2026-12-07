@@ -98,9 +98,6 @@ const handleArchiveImport = (
   message.success('个人档案内容已导入')
 }
 
-/** 当前简历的纯文本形式（传给 AI 助手供 Agent 工具调用） */
-const resumeText = computed(() => JSON.stringify(resume))
-
 /**
  * 根据云端同步状态返回保存位置前缀：
  * - synced：本地写入 + 云端同步完成 → "云端已上传"
@@ -297,7 +294,7 @@ const handleOpenAssistant = () => {
   </a-drawer>
 
   <!-- 智能助手可拖拽对话框 -->
-  <AiAssistant v-model:open="aiAssistantOpen" :resume-text="resumeText" />
+  <AiAssistant v-model:open="aiAssistantOpen" />
 
   <!-- 证件照制作弹窗 -->
   <IdCardMaker v-model:open="idCardOpen" />

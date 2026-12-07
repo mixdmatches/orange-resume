@@ -27,14 +27,12 @@ export type AgentSseEvent =
 /** Agent 对话请求参数 */
 export interface AgentChatParams {
   content: string
-  resumeText: string
-  providerId?: string
 }
 
 /**
  * Agent 流式对话（SSE）
  * @param sessionId 会话 ID
- * @param params 对话参数（content + 可选 resumeText）
+ * @param params 对话参数
  * @param signal 可选中止信号
  * @param onRetry 可选重试回调
  * @yields AgentSseEvent 类型化事件

@@ -33,6 +33,13 @@ export interface FetchSseOptions {
   isComplete?: (event: Record<string, unknown>) => boolean
 }
 
+class HttpResponseError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'HttpResponseError'
+  }
+}
+
 /**
  * 计算指数退避延迟
  * 公式：min(base * 2^(retryCount-1), max)
@@ -72,26 +79,26 @@ function withTimeout<T>(
  * 判断错误是否可重试
  * 以下情况不重试：
  * - 用户主动取消（AbortError）
- * - HTTP 4xx 客户端错误（401/403/404 等，除了 408 Request Timeout）
- * - HTTP 5xx 服务端错误可以重试
+ * - 收到 HTTP 错误响应（包括 4xx 和 5xx）
+ * - 未被识别为网络或超时的错误
  */
 function isRetryableError(error: unknown): boolean {
-  if (error instanceof Error) {
-    // 用户主动取消
-    if (error.name === 'AbortError') return false
+  if (!(error instanceof Error)) return false
 
-    // 超时错误可以重试（可能是网络瞬时问题）
-    if (error.message.includes('超时')) return true
+  // 用户主动取消
+  if (error.name === 'AbortError') return false
 
-    // HTTP 状态码判断
-    const statusMatch = error.message.match(/\((\d{3})\)/)
-    if (statusMatch) {
-      const status = parseInt(statusMatch[1], 10)
-      // 4xx 客户端错误不重试（除了 408）
-      if (status >= 400 && status < 500 && status !== 408) return false
-    }
+  // 收到 HTTP 响应后，错误与网络连接无关，不重试
+  if (error instanceof HttpResponseError) {
+    return false
   }
-  return true
+
+  // 超时和网络中断可重试
+  if (error.message.includes('超时')) return true
+  if (error instanceof TypeError || error.name === 'NetworkError') return true
+
+  // 流已结束但没有收到有效事件，视为连接异常
+  return error.message === '响应未包含有效 SSE 事件'
 }
 
 /**
@@ -149,7 +156,7 @@ async function parseStreamError(
     // 响应体非 JSON 时保留默认错误信息
   }
   handleUnauthorized(response.status, code)
-  return new Error(message)
+  return new HttpResponseError(message)
 }
 
 /**
@@ -343,7 +350,7 @@ export async function* fetchSseEvents(
       })
 
       // 正常结束，检查是否收到了有效事件
-      if (eventCount === 0 && retryCount < MAX_RETRIES) {
+      if (eventCount === 0) {
         // 没有收到任何事件，可能是网络问题，尝试重试
         throw new Error('响应未包含有效 SSE 事件')
       }

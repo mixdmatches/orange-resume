@@ -6,6 +6,7 @@ import { usePanelDraggable } from '@/hooks/usePanelDraggable'
 import { useAiChat } from '@/hooks/useAiChat'
 import type { Resume } from '@/types/resume'
 import type { SuggestionItem } from '@/types/ai'
+import { generateUUID } from '@/utils/uuid'
 import AiAssistantHeader from './ai-assistant/AiAssistantHeader.vue'
 import AiMessageList from './ai-assistant/AiMessageList.vue'
 import AiSessionHistory from './ai-assistant/AiSessionHistory.vue'
@@ -13,7 +14,7 @@ import AiSessionHistory from './ai-assistant/AiSessionHistory.vue'
 const resume: Resume = inject('resume') as Resume
 
 /** 控制面板显示/隐藏 */
-const props = defineProps<{ open: boolean; resumeText?: string }>()
+const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ (e: 'update:open', value: boolean): void }>()
 
 const {
@@ -53,7 +54,7 @@ const {
   handleNewChat,
   handleSend,
   handleStopStream,
-} = useAiChat(resume, toRef(props, 'resumeText'), scrollToBottom)
+} = useAiChat(resume, scrollToBottom)
 
 /** 打开历史会话：先进入视图再拉取列表，避免请求失败时卡在对话页 */
 const handleOpenHistory = async () => {
@@ -75,12 +76,101 @@ const handleSelectSession = async (id: string) => {
 /** 关闭面板 */
 const handleClose = () => emit('update:open', false)
 
+const applyNewSuggestion = (item: SuggestionItem): boolean => {
+  const { module, field, rewritten } = item
+  if (!rewritten.trim()) return false
+
+  const applyToCollection = <T extends object>(
+    collection: T[],
+    template: T,
+  ): boolean => {
+    if (!(field in template)) return false
+
+    const defaultValue = Reflect.get(template, field)
+    for (const entry of collection) {
+      const currentValue = Reflect.get(entry, field)
+      if (
+        typeof currentValue === 'string' &&
+        (!currentValue.trim() || currentValue === defaultValue)
+      ) {
+        return Reflect.set(entry, field, rewritten)
+      }
+    }
+
+    const newEntry = { ...template }
+    if (!Reflect.set(newEntry, field, rewritten)) return false
+    collection.push(newEntry)
+    return true
+  }
+
+  switch (module) {
+    case 'basic': {
+      const currentValue = Reflect.get(resume.basic, field)
+      return (
+        typeof currentValue === 'string' &&
+        !currentValue.trim() &&
+        Reflect.set(resume.basic, field, rewritten)
+      )
+    }
+    case 'education':
+      return applyToCollection(resume.educations, {
+        id: generateUUID(),
+        school: '学校',
+        major: '专业',
+        degree: '学历层次',
+        dateRange: '时间范围',
+        visible: true,
+        gpa: '',
+        description: '',
+      })
+    case 'work':
+    case 'internship':
+      return applyToCollection(resume.internships, {
+        id: generateUUID(),
+        companyName: '公司名称',
+        position: '岗位名称',
+        department: '所在部门',
+        dateRange: '时间范围',
+        visible: true,
+        description: '',
+      })
+    case 'project':
+      return applyToCollection(resume.projects, {
+        id: generateUUID(),
+        name: '项目名称',
+        role: '担任角色',
+        gitAddress: 'GitHub/GitLab地址',
+        dateRange: '时间范围',
+        visible: true,
+        description: '',
+      })
+    case 'skill':
+    case 'skills':
+      if (field !== 'skills') return false
+      resume.skills = resume.skills
+        ? `${resume.skills}\n${rewritten}`
+        : rewritten
+      return true
+    default:
+      return false
+  }
+}
+
 /**
  * 应用单条 AI 建议到简历
  * 根据 module + field 定位，用 rewritten 替换 original
  */
 const handleApplySuggestion = (item: SuggestionItem) => {
   const { module, original, rewritten } = item
+
+  if (!original.trim()) {
+    if (applyNewSuggestion(item)) {
+      message.success('已新增到简历')
+    } else {
+      message.warning('无法将新增内容应用到该模块，请手动添加')
+    }
+    return
+  }
 
   /** 在对象中递归查找并替换第一条匹配的字符串 */
   const traverseAndReplace = (obj: unknown): boolean => {
@@ -90,8 +180,6 @@ const handleApplySuggestion = (item: SuggestionItem) => {
       const val = (obj as Record<string, unknown>)[key]
 
       if (typeof val === 'string') {
-        // original 为空表示新增，暂不处理（需要知道具体插入位置）
-        if (!original) continue
         if (val.includes(original)) {
           ;(obj as Record<string, unknown>)[key] = val.replace(
             original,

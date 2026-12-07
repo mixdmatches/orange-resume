@@ -61,8 +61,6 @@ export class CreateSessionDto {
 export class SendMessageDto {
   /** 用户输入的消息内容 */
   content!: string
-  /** 指定本次使用的厂商标识（可选，不传则用用户当前选中的服务商） */
-  providerId?: string
 }
 
 /** 会话列表查询参数（offset 分页） */
