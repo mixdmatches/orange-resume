@@ -93,7 +93,9 @@ onMounted(() => {
 <template>
   <div
     class="page page-profile"
-    :class="{ 'is-history': activeTab === 'history' }"
+    :class="{
+      'has-inner-scroll': activeTab === 'history' || activeTab === 'archive',
+    }"
   >
     <!-- ============ 页面头部 ============ -->
     <header class="page-header">
@@ -200,7 +202,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
 
-  &.is-history {
+  &.has-inner-scroll {
     height: 100%;
     min-height: 0;
     overflow: hidden;
@@ -214,7 +216,7 @@ onMounted(() => {
   gap: var(--space-6);
   align-items: start;
 
-  .is-history & {
+  .has-inner-scroll & {
     flex: 1;
     min-height: 0;
     align-items: stretch;
@@ -223,7 +225,7 @@ onMounted(() => {
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
 
-    .is-history & {
+    .has-inner-scroll & {
       grid-template-rows: auto minmax(0, 1fr);
     }
   }
@@ -240,6 +242,10 @@ onMounted(() => {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+
+  .has-inner-scroll & {
+    align-self: start;
+  }
 
   @media (max-width: 768px) {
     position: static;
@@ -390,7 +396,7 @@ onMounted(() => {
 .profile-content {
   min-width: 0;
 
-  .is-history & {
+  .has-inner-scroll & {
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -403,7 +409,7 @@ onMounted(() => {
   border-radius: var(--radius-lg);
   padding: var(--space-6);
 
-  .is-history & {
+  .has-inner-scroll & {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -417,7 +423,7 @@ onMounted(() => {
   gap: 2px;
   margin-bottom: var(--space-5);
 
-  .is-history & {
+  .has-inner-scroll & {
     flex-shrink: 0;
   }
 

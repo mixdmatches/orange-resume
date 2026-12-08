@@ -167,76 +167,79 @@ const saveArchive = async () => {
       </a-button>
     </div>
 
-    <section class="archive-section">
-      <div class="section-heading">
-        <div>
-          <h3>基本信息</h3>
-          <p>在不同简历中复用的个人联系方式与求职意向</p>
+    <div class="archive-content-scroll">
+      <section class="archive-section">
+        <div class="section-heading">
+          <div>
+            <h3>基本信息</h3>
+            <p>在不同简历中复用的个人联系方式与求职意向</p>
+          </div>
         </div>
-      </div>
-      <div class="basic-grid">
-        <div class="basic-item">
-          <span>姓名</span><strong>{{ archive.basic.name || '未填写' }}</strong>
+        <div class="basic-grid">
+          <div class="basic-item">
+            <span>姓名</span
+            ><strong>{{ archive.basic.name || '未填写' }}</strong>
+          </div>
+          <div class="basic-item">
+            <span>求职意向</span>
+            <strong>{{ archive.basic.position || '未填写' }}</strong>
+          </div>
+          <div class="basic-item">
+            <span>联系电话</span>
+            <strong>{{ archive.basic.phone || '未填写' }}</strong>
+          </div>
+          <div class="basic-item">
+            <span>电子邮箱</span>
+            <strong>{{ archive.basic.email || '未填写' }}</strong>
+          </div>
+          <div class="basic-item">
+            <span>所在城市</span>
+            <strong>{{ archive.basic.address || '未填写' }}</strong>
+          </div>
         </div>
-        <div class="basic-item">
-          <span>求职意向</span>
-          <strong>{{ archive.basic.position || '未填写' }}</strong>
-        </div>
-        <div class="basic-item">
-          <span>联系电话</span>
-          <strong>{{ archive.basic.phone || '未填写' }}</strong>
-        </div>
-        <div class="basic-item">
-          <span>电子邮箱</span>
-          <strong>{{ archive.basic.email || '未填写' }}</strong>
-        </div>
-        <div class="basic-item">
-          <span>所在城市</span>
-          <strong>{{ archive.basic.address || '未填写' }}</strong>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="archive-section">
-      <div class="section-heading">
-        <div>
-          <h3>教育经历</h3>
-          <p>学历、专业、在校时间和补充说明</p>
+      <section class="archive-section">
+        <div class="section-heading">
+          <div>
+            <h3>教育经历</h3>
+            <p>学历、专业、在校时间和补充说明</p>
+          </div>
         </div>
-      </div>
-      <div v-if="!archive.educations.length" class="empty-state">
-        暂无教育经历
-      </div>
-      <article
-        v-for="(item, index) in archive.educations"
-        :key="item.id"
-        class="archive-entry"
-      >
-        <div class="entry-heading">
-          <strong>{{ item.school || `教育经历 ${index + 1}` }}</strong>
-          <span>{{ item.degree || '学历未填写' }}</span>
+        <div v-if="!archive.educations.length" class="empty-state">
+          暂无教育经历
         </div>
-        <div class="entry-meta">
-          <span>{{ item.major || '专业未填写' }}</span>
-          <span>{{ item.dateRange || '时间未填写' }}</span>
-        </div>
-        <p v-if="item.description" class="entry-description">
-          {{ item.description }}
-        </p>
-      </article>
-    </section>
+        <article
+          v-for="(item, index) in archive.educations"
+          :key="item.id"
+          class="archive-entry"
+        >
+          <div class="entry-heading">
+            <strong>{{ item.school || `教育经历 ${index + 1}` }}</strong>
+            <span>{{ item.degree || '学历未填写' }}</span>
+          </div>
+          <div class="entry-meta">
+            <span>{{ item.major || '专业未填写' }}</span>
+            <span>{{ item.dateRange || '时间未填写' }}</span>
+          </div>
+          <p v-if="item.description" class="entry-description">
+            {{ item.description }}
+          </p>
+        </article>
+      </section>
 
-    <section class="archive-section">
-      <div class="section-heading">
-        <div>
-          <h3>个人技能</h3>
-          <p>技能栈、工具与专业能力</p>
+      <section class="archive-section">
+        <div class="section-heading">
+          <div>
+            <h3>个人技能</h3>
+            <p>技能栈、工具与专业能力</p>
+          </div>
         </div>
-      </div>
-      <div class="skills-content">
-        {{ archive.skills || '尚未填写个人技能' }}
-      </div>
-    </section>
+        <div class="skills-content">
+          {{ archive.skills || '尚未填写个人技能' }}
+        </div>
+      </section>
+    </div>
   </div>
 
   <a-modal
@@ -380,6 +383,17 @@ const saveArchive = async () => {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+  flex: 1;
+  min-height: 0;
+}
+
+.archive-content-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .archive-toolbar,
