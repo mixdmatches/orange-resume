@@ -8,7 +8,6 @@ import {
   FileTextOutlined,
   HeatMapOutlined,
   ShopOutlined,
-  ToolOutlined,
   UnorderedListOutlined,
   UserOutlined,
 } from '@ant-design/icons-vue'
@@ -33,7 +32,7 @@ export interface NavDropdownChild {
   icon: () => any
 }
 
-/** AI 工具子路由 */
+/** AI 功能路由 */
 export const ai_tools_routes: RouteRecordRaw[] = [
   {
     path: '/ai-tools/ai-interview',
@@ -69,14 +68,10 @@ export const header_nav_items: HeaderNavItem[] = [
     path: '/template',
   },
   {
-    type: 'dropdown',
-    label: 'AI 工具',
-    icon: () => h(ToolOutlined),
-    children: ai_tools_routes.map(r => ({
-      path: r.path,
-      title: r.meta?.title as string,
-      icon: (r.meta?.icon as () => any) ?? (() => h(ToolOutlined)),
-    })),
+    type: 'item',
+    label: 'AI 模拟面试',
+    icon: () => h(HeatMapOutlined),
+    path: '/ai-tools/ai-interview',
   },
   {
     type: 'item',
