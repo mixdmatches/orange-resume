@@ -19,7 +19,7 @@ const authStore = useAuthStore()
 const archive = ref<PersonalArchive | null>(null)
 const selectedSections = ref<ArchiveSection[]>([])
 const isLoading = ref(false)
-const loadError = ref('')
+const loadError = ref(false)
 let loadRequestId = 0
 const sections: Array<{ key: ArchiveSection; label: string }> = [
   { key: 'basic', label: '基本信息' },
@@ -44,7 +44,7 @@ const availableSections = computed<ArchiveSection[]>(() => {
 const loadArchive = async (userId: number) => {
   const requestId = ++loadRequestId
   isLoading.value = true
-  loadError.value = ''
+  loadError.value = false
   archive.value = null
   selectedSections.value = []
 
@@ -55,9 +55,9 @@ const loadArchive = async (userId: number) => {
     selectedSections.value = [...availableSections.value]
   } catch (error) {
     if (requestId !== loadRequestId) return
-    loadError.value = getPersonalArchiveErrorMessage(
-      error,
-      '个人档案加载失败，请稍后重试',
+    loadError.value = true
+    message.error(
+      getPersonalArchiveErrorMessage(error, '个人档案加载失败，请稍后重试'),
     )
   } finally {
     if (requestId === loadRequestId) isLoading.value = false
@@ -134,7 +134,6 @@ const handleApply = () => {
         </a-checkbox>
       </a-checkbox-group>
       <div v-if="loadError" class="load-error">
-        <span>{{ loadError }}</span>
         <a-button
           type="link"
           @click="authStore.userInfo?.id && loadArchive(authStore.userInfo.id)"

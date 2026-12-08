@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios'
 import {
   getPersonalArchiveApi,
   savePersonalArchiveApi,
@@ -159,6 +160,10 @@ export const getPersonalArchiveErrorMessage = (
   error: unknown,
   fallback: string,
 ): string => {
+  if (isAxiosError<{ message?: string }>(error)) {
+    if (!error.response || error.response.status >= 500) return fallback
+    return error.response.data?.message || fallback
+  }
   if (error instanceof Error && error.message) return error.message
   return fallback
 }

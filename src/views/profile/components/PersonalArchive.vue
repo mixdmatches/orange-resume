@@ -34,7 +34,7 @@ const draft = ref<PersonalArchive | null>(null)
 const isLoaded = ref(false)
 const isSaving = ref(false)
 const editOpen = ref(false)
-const loadError = ref('')
+const loadError = ref(false)
 let loadRequestId = 0
 
 const lastSavedText = computed(() => {
@@ -46,7 +46,7 @@ const lastSavedText = computed(() => {
 const loadArchive = async (id: number) => {
   const requestId = ++loadRequestId
   isLoaded.value = false
-  loadError.value = ''
+  loadError.value = false
 
   try {
     const result = await getPersonalArchive(id)
@@ -55,9 +55,9 @@ const loadArchive = async (id: number) => {
     isLoaded.value = true
   } catch (error) {
     if (requestId !== loadRequestId || id !== userId.value) return
-    loadError.value = getPersonalArchiveErrorMessage(
-      error,
-      '个人档案加载失败，请稍后重试',
+    loadError.value = true
+    message.error(
+      getPersonalArchiveErrorMessage(error, '个人档案加载失败，请稍后重试'),
     )
   }
 }
@@ -155,7 +155,6 @@ const saveArchive = async () => {
 
 <template>
   <div v-if="!isLoaded && loadError" class="archive-loading">
-    <p>{{ loadError }}</p>
     <a-button @click="retryLoad">重试</a-button>
   </div>
   <div v-else-if="!isLoaded" class="archive-loading">正在加载个人档案…</div>
