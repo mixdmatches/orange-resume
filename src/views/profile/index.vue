@@ -91,7 +91,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="page page-profile">
+  <div
+    class="page page-profile"
+    :class="{ 'is-history': activeTab === 'history' }"
+  >
     <!-- ============ 页面头部 ============ -->
     <header class="page-header">
       <div>
@@ -196,6 +199,12 @@ onMounted(() => {
   max-width: var(--content-max-width);
   display: flex;
   flex-direction: column;
+
+  &.is-history {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
 }
 
 /* ============ 主体双栏布局 ============ */
@@ -205,8 +214,18 @@ onMounted(() => {
   gap: var(--space-6);
   align-items: start;
 
+  .is-history & {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
+
+    .is-history & {
+      grid-template-rows: auto minmax(0, 1fr);
+    }
   }
 }
 
@@ -370,6 +389,12 @@ onMounted(() => {
 /* ============ 右侧内容区 ============ */
 .profile-content {
   min-width: 0;
+
+  .is-history & {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
 }
 
 .content-card {
@@ -377,6 +402,13 @@ onMounted(() => {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-6);
+
+  .is-history & {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
 }
 
 .content-head {
@@ -384,6 +416,10 @@ onMounted(() => {
   flex-direction: column;
   gap: 2px;
   margin-bottom: var(--space-5);
+
+  .is-history & {
+    flex-shrink: 0;
+  }
 
   .content-title {
     font-size: var(--text-base);

@@ -158,74 +158,79 @@ const formatTime = (t?: string) => {
 
 <template>
   <a-card class="history-card" bordered>
-    <a-empty
-      v-if="!historyList.length && !historyLoading"
-      description="还没有面试记录"
-      class="empty-state"
-    />
+    <div class="history-list-scroll">
+      <a-empty
+        v-if="!historyList.length && !historyLoading"
+        description="还没有面试记录"
+        class="empty-state"
+      />
 
-    <a-list
-      v-else
-      :data-source="historyList"
-      :loading="historyLoading"
-      item-layout="horizontal"
-    >
-      <template #renderItem="{ item }">
-        <a-dropdown :trigger="['contextmenu']">
-          <a-list-item class="history-item" @click="handleOpenDetail(item.id)">
-            <a-list-item-meta>
-              <template #title>
-                <span class="item-title">{{ item.title }}</span>
+      <a-list
+        v-else
+        :data-source="historyList"
+        :loading="historyLoading"
+        item-layout="horizontal"
+      >
+        <template #renderItem="{ item }">
+          <a-dropdown :trigger="['contextmenu']">
+            <a-list-item
+              class="history-item"
+              @click="handleOpenDetail(item.id)"
+            >
+              <a-list-item-meta>
+                <template #title>
+                  <span class="item-title">{{ item.title }}</span>
+                </template>
+                <template #description>
+                  <a-space size="small" wrap>
+                    <a-tag :color="stepColor(item.currentStep)">
+                      {{ stepLabel(item.currentStep) }}
+                    </a-tag>
+                    <a-tag
+                      v-if="item.difficulty"
+                      :color="difficultyColor(item.difficulty)"
+                    >
+                      {{ difficultyLabel(item.difficulty) }}
+                    </a-tag>
+                    <span class="meta-text">{{
+                      formatTime(item.createdAt)
+                    }}</span>
+                    <span
+                      v-if="item.totalScore !== null"
+                      class="meta-text score-text"
+                    >
+                      总分 {{ item.totalScore }}
+                    </span>
+                  </a-space>
+                </template>
+              </a-list-item-meta>
+              <template #actions>
+                <a-button
+                  type="text"
+                  danger
+                  size="small"
+                  @click.stop="handleDeleteInterview(item)"
+                >
+                  <template #icon><delete-outlined /></template>
+                </a-button>
               </template>
-              <template #description>
-                <a-space size="small" wrap>
-                  <a-tag :color="stepColor(item.currentStep)">
-                    {{ stepLabel(item.currentStep) }}
-                  </a-tag>
-                  <a-tag
-                    v-if="item.difficulty"
-                    :color="difficultyColor(item.difficulty)"
-                  >
-                    {{ difficultyLabel(item.difficulty) }}
-                  </a-tag>
-                  <span class="meta-text">{{
-                    formatTime(item.createdAt)
-                  }}</span>
-                  <span
-                    v-if="item.totalScore !== null"
-                    class="meta-text score-text"
-                  >
-                    总分 {{ item.totalScore }}
-                  </span>
-                </a-space>
-              </template>
-            </a-list-item-meta>
-            <template #actions>
-              <a-button
-                type="text"
-                danger
-                size="small"
-                @click.stop="handleDeleteInterview(item)"
-              >
-                <template #icon><delete-outlined /></template>
-              </a-button>
+            </a-list-item>
+            <template #overlay>
+              <a-menu>
+                <a-menu-item @click="handleOpenDetail(item.id)">
+                  <eye-outlined />
+                  查看详情
+                </a-menu-item>
+                <a-menu-item danger @click="handleDeleteInterview(item)">
+                  <delete-outlined />
+                  删除
+                </a-menu-item>
+              </a-menu>
             </template>
-          </a-list-item>
-          <template #overlay>
-            <a-menu>
-              <a-menu-item @click="handleOpenDetail(item.id)">
-                <eye-outlined />
-                查看详情
-              </a-menu-item>
-              <a-menu-item danger @click="handleDeleteInterview(item)">
-                <delete-outlined />
-                删除
-              </a-menu-item>
-            </a-menu>
-          </template>
-        </a-dropdown>
-      </template>
-    </a-list>
+          </a-dropdown>
+        </template>
+      </a-list>
+    </div>
 
     <a-pagination
       v-if="historyList.length > 0"
@@ -247,9 +252,26 @@ const formatTime = (t?: string) => {
 
 <style scoped lang="scss">
 .history-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
   border-radius: 1rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
+
+  :deep(.ant-card-body) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.history-list-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .empty-state {
