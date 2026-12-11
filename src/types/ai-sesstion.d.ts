@@ -101,8 +101,6 @@ export interface AiSessionMessage {
   completionTokens?: number | null
   /** Agent 工具调用记录列表（仅 chat 会话的 assistant 消息有值，其余为 null） */
   toolCalls?: ToolCallInfo[] | null
-  /** 扩展数据（面试场景专用：roundIndex/score/strengths 等，Agent 场景为 null） */
-  extra?: Record<string, unknown> | null
   /** 流式状态：streaming 进行中 / done 完成 / failed 失败 */
   streamStatus?: string | null
   /** 错误详情 */
