@@ -126,10 +126,25 @@ export const useInterviewSession = (options: {
     try {
       for await (const evt of stream) {
         switch (evt.event) {
+          // ========== 面试计划生成 ==========
+          case 'plan_start':
+            // 收到首帧即渲染占位气泡，避免生成考察计划期间页面空白
+            interviewerMsg = pushMessage('interviewer', '')
+            interviewerMsg.streaming = true
+            break
+
+          case 'plan':
+            // 计划生成完成，保持占位气泡 typing 态，等待随后流式出题
+            break
+
           // ========== 流式出题 ==========
           case 'question_start':
-            // 占位面试官消息，UI 显示"面试官正在提问…"
-            interviewerMsg = pushMessage('interviewer', '')
+            // 复用 plan 阶段的占位气泡；若无（防御）则新建一条
+            if (!interviewerMsg) {
+              interviewerMsg = pushMessage('interviewer', '')
+            }
+            // 清空 plan 阶段可能残留的内容，从头流式追加题目
+            interviewerMsg.content = ''
             interviewerMsg.streaming = true
             totalRounds.value = evt.totalRounds
             currentRound.value = evt.round

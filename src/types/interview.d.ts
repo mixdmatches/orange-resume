@@ -123,6 +123,8 @@ export interface InterviewDetail {
 
 /** 面试统一 SSE 事件 */
 export type InterviewSseEvent =
+  | { event: 'plan_start' }
+  | { event: 'plan'; plan: InterviewPlan }
   | { event: 'question_start'; round: number; totalRounds: number }
   | { event: 'question'; content: string }
   | { event: 'question_done'; round: number; totalRounds: number }
@@ -135,6 +137,18 @@ export type InterviewSseEvent =
       scoreDetail: InterviewScoreDetail
     }
   | { event: 'error'; message: string }
+
+/** 考察计划（大纲）中的一个维度 */
+export interface InterviewPlanDimension {
+  name: string
+  knowledgePoints: string[]
+  difficulty: 'easy' | 'medium' | 'hard'
+}
+
+/** 面试考察计划（大纲），指导后续逐轮出题 */
+export interface InterviewPlan {
+  dimensions: InterviewPlanDimension[]
+}
 
 /** 面试步骤标识 */
 export type InterviewStep =
