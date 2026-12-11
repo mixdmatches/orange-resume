@@ -3,7 +3,6 @@ import {
   BulbOutlined,
   CheckCircleOutlined,
   TrophyOutlined,
-  WarningOutlined,
 } from '@ant-design/icons-vue'
 import MarkdownIt from 'markdown-it'
 import type { InterviewDetail } from '@/types/interview'
@@ -39,12 +38,6 @@ const scoreColor = (score: number) =>
   score >= 80 ? '#52c41a' : score >= 60 ? '#1677ff' : '#ff4d4f'
 
 /**
- * 评分对应的 tag 颜色
- */
-const scoreTagColor = (score: number) =>
-  score >= 80 ? 'success' : score >= 60 ? 'processing' : 'error'
-
-/**
  * 难度中文标签
  */
 const difficultyLabel = (d: string) =>
@@ -63,6 +56,7 @@ const stepColor = (step: string) => {
   if (step === 'finished') return 'success'
   if (step === 'asking_question') return 'processing'
   if (step === 'waiting_answer') return 'processing'
+  if (step === 'summarizing') return 'processing'
   if (step === 'stopped') return 'warning'
   return 'default'
 }
@@ -74,6 +68,7 @@ const stepLabel = (step: string) => {
   if (step === 'finished') return '已结束'
   if (step === 'asking_question') return '提问中'
   if (step === 'waiting_answer') return '等待回答'
+  if (step === 'summarizing') return '总结中'
   if (step === 'stopped') return '已中止'
   return '待开始'
 }
@@ -92,12 +87,6 @@ const formatDuration = (sec: number | null) => {
  */
 const getAnswer = (detail: InterviewDetail, round: number) =>
   detail.answers.find(a => a.roundIndex === round)?.content
-
-/**
- * 从详情中按题号查找评价
- */
-const getEvaluation = (detail: InterviewDetail, round: number) =>
-  detail.evaluations.find(e => e.roundIndex === round)
 
 /**
  * 默认展开第一题
@@ -184,47 +173,6 @@ const defaultOpenKeys = (detail: InterviewDetail) =>
               <div class="dim-comment">{{ dim.comment }}</div>
             </div>
           </div>
-
-          <!-- 亮点 / 不足 / 建议 -->
-          <div
-            v-if="detail.scoreDetail.strengths.length"
-            class="score-block good"
-          >
-            <div class="block-title"><check-circle-outlined /> 亮点</div>
-            <ul>
-              <li v-for="(s, i) in detail.scoreDetail.strengths" :key="i">
-                {{ s }}
-              </li>
-            </ul>
-          </div>
-          <div
-            v-if="detail.scoreDetail.weaknesses.length"
-            class="score-block bad"
-          >
-            <div class="block-title"><warning-outlined /> 不足</div>
-            <ul>
-              <li v-for="(s, i) in detail.scoreDetail.weaknesses" :key="i">
-                {{ s }}
-              </li>
-            </ul>
-          </div>
-          <div
-            v-if="detail.scoreDetail.suggestions.length"
-            class="score-block tip"
-          >
-            <div class="block-title"><bulb-outlined /> 改进建议</div>
-            <ul>
-              <li v-for="(s, i) in detail.scoreDetail.suggestions" :key="i">
-                {{ s }}
-              </li>
-            </ul>
-          </div>
-
-          <!-- 最终结论 -->
-          <div class="verdict">
-            <div class="block-title">面试结论</div>
-            <p>{{ detail.scoreDetail.finalVerdict }}</p>
-          </div>
         </div>
 
         <!-- 总结 Markdown -->
@@ -265,72 +213,6 @@ const defaultOpenKeys = (detail: InterviewDetail) =>
                 <div class="section-label">你的回答</div>
                 <div class="section-body">
                   {{ getAnswer(detail, q.roundIndex) }}
-                </div>
-              </div>
-
-              <!-- 评价 -->
-              <div
-                v-if="getEvaluation(detail, q.roundIndex)"
-                class="round-section eval"
-              >
-                <div class="section-label">评价</div>
-                <div class="section-body">
-                  <a-tag
-                    :color="
-                      scoreTagColor(getEvaluation(detail, q.roundIndex)!.score)
-                    "
-                  >
-                    {{ getEvaluation(detail, q.roundIndex)!.score }} 分
-                  </a-tag>
-                  <p class="eval-feedback">
-                    {{ getEvaluation(detail, q.roundIndex)!.feedback }}
-                  </p>
-                  <div
-                    v-if="getEvaluation(detail, q.roundIndex)!.strengths.length"
-                  >
-                    <strong>亮点：</strong>
-                    <ul>
-                      <li
-                        v-for="(s, i) in getEvaluation(detail, q.roundIndex)!
-                          .strengths"
-                        :key="i"
-                      >
-                        {{ s }}
-                      </li>
-                    </ul>
-                  </div>
-                  <div
-                    v-if="
-                      getEvaluation(detail, q.roundIndex)!.weaknesses.length
-                    "
-                  >
-                    <strong>不足：</strong>
-                    <ul>
-                      <li
-                        v-for="(s, i) in getEvaluation(detail, q.roundIndex)!
-                          .weaknesses"
-                        :key="i"
-                      >
-                        {{ s }}
-                      </li>
-                    </ul>
-                  </div>
-                  <div
-                    v-if="
-                      getEvaluation(detail, q.roundIndex)!.suggestions.length
-                    "
-                  >
-                    <strong>建议：</strong>
-                    <ul>
-                      <li
-                        v-for="(s, i) in getEvaluation(detail, q.roundIndex)!
-                          .suggestions"
-                        :key="i"
-                      >
-                        {{ s }}
-                      </li>
-                    </ul>
-                  </div>
                 </div>
               </div>
             </a-collapse-panel>
@@ -417,56 +299,6 @@ const defaultOpenKeys = (detail: InterviewDetail) =>
   color: var(--color-text-secondary);
 }
 
-.score-block {
-  margin-top: 0.8rem;
-}
-
-.block-title {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-weight: 600;
-  font-size: 0.9rem;
-  margin-bottom: 0.3rem;
-}
-
-.score-block.good .block-title {
-  color: #52c41a;
-}
-
-.score-block.bad .block-title {
-  color: #ff4d4f;
-}
-
-.score-block.tip .block-title {
-  color: #faad14;
-}
-
-.score-block ul {
-  margin: 0;
-  padding-left: 1.2rem;
-}
-
-.score-block li {
-  margin: 0.2rem 0;
-  line-height: 1.6;
-}
-
-.verdict {
-  margin-top: 1rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid var(--color-border);
-}
-
-.verdict .block-title {
-  margin-bottom: 0.4rem;
-}
-
-.verdict p {
-  margin: 0;
-  line-height: 1.7;
-}
-
 /* ---------- 总结 ---------- */
 .summary-section {
   padding: 1rem 1.2rem;
@@ -520,10 +352,6 @@ const defaultOpenKeys = (detail: InterviewDetail) =>
 
 .section-tags {
   margin-top: 0.3rem;
-}
-
-.eval-feedback {
-  margin: 0.4rem 0;
 }
 
 .ref-collapse {

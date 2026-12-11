@@ -110,6 +110,7 @@ const stepColor = (step: string) => {
   if (step === 'finished') return 'success'
   if (step === 'asking_question') return 'processing'
   if (step === 'waiting_answer') return 'processing'
+  if (step === 'summarizing') return 'processing'
   if (step === 'stopped') return 'warning'
   return 'default'
 }
@@ -121,6 +122,7 @@ const stepLabel = (step: string) => {
   if (step === 'finished') return '已结束'
   if (step === 'asking_question') return '提问中'
   if (step === 'waiting_answer') return '等待回答'
+  if (step === 'summarizing') return '总结中'
   if (step === 'stopped') return '已中止'
   return '待开始'
 }

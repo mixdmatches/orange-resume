@@ -21,14 +21,6 @@ export interface InterviewScoreDetail {
     /** 该维度点评 */
     comment: string
   }>
-  /** 整体亮点 */
-  strengths: string[]
-  /** 主要不足 */
-  weaknesses: string[]
-  /** 改进建议（3-5 条） */
-  suggestions: string[]
-  /** 最终面试结论（推荐程度） */
-  finalVerdict: string
 }
 
 /** 创建面试后返回的会话标识 */
@@ -125,15 +117,6 @@ export interface InterviewDetail {
     roundIndex: number
     content: string
   }>
-  /** 所有单题评价（按 roundIndex 升序） */
-  evaluations: Array<{
-    roundIndex: number
-    score: number
-    feedback: string
-    strengths: string[]
-    weaknesses: string[]
-    suggestions: string[]
-  }>
   createdAt: string
   updatedAt: string
 }
@@ -158,5 +141,6 @@ export type InterviewStep =
   | 'created'
   | 'asking_question'
   | 'waiting_answer'
+  | 'summarizing'
   | 'stopped'
   | 'finished'
