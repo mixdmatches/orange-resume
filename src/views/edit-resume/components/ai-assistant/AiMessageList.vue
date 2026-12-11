@@ -6,13 +6,13 @@ import {
   BarChartOutlined,
   FileSearchOutlined,
   RobotOutlined,
-  StopOutlined,
   RightOutlined,
-  WarningOutlined,
+  StopOutlined,
 } from '@ant-design/icons-vue'
 import type { ChatMessage, SuggestionItem } from '@/types/ai'
 import ToolCallCard from './ToolCallCard.vue'
 import SuggestionCard from './SuggestionCard.vue'
+import AiErrorNotice from './AiErrorNotice.vue'
 import { parseMessageSegments } from '@/utils/parseSuggestion'
 
 /** 快捷指令 key（点击行为待定，仅用于标识卡片） */
@@ -96,6 +96,26 @@ const toggleReasoning = (idx: number) => {
   expandedReasoning.value[idx] = !expandedReasoning.value[idx]
 }
 
+/** 某条消息是否展示打字动画：加载中且还没有任何输出 */
+const isTyping = (idx: number) => {
+  const msg = props.messages[idx]
+  return (
+    props.loading &&
+    idx === props.messages.length - 1 &&
+    !msg.content &&
+    !msg.reasoning &&
+    !msg.toolCalls?.length
+  )
+}
+
+/** 是否渲染气泡：AI 消息只在有内容/思考/工具调用/打字态时出现，避免空壳气泡 */
+const showBubble = (msg: ChatMessage, idx: number) =>
+  msg.role === 'user' ||
+  !!msg.content ||
+  !!msg.reasoning ||
+  !!msg.toolCalls?.length ||
+  isTyping(idx)
+
 /** 暴露给父组件调用，用于主动触发滚动 */
 defineExpose({ scrollToBottom })
 
@@ -139,7 +159,7 @@ const getMessageSegments = (content: string) => parseMessageSegments(content)
       :class="msg.role"
     >
       <div class="msg-main" :class="msg.role">
-        <div class="bubble">
+        <div v-if="showBubble(msg, idx)" class="bubble">
           <!-- AI 回复：工具调用卡片 + 打字动画 + Markdown 内容 -->
           <div
             v-if="msg.role === 'assistant'"
@@ -181,16 +201,7 @@ const getMessageSegments = (content: string) => parseMessageSegments(content)
             </div>
 
             <!-- 打字动画：loading 中且无内容/思考/工具调用时显示 -->
-            <div
-              v-if="
-                loading &&
-                idx === messages.length - 1 &&
-                !msg.content &&
-                !msg.reasoning &&
-                (!msg.toolCalls || msg.toolCalls.length === 0)
-              "
-              class="typing-indicator"
-            >
+            <div v-if="isTyping(idx)" class="typing-indicator">
               <span class="dot"></span>
               <span class="dot"></span>
               <span class="dot"></span>
@@ -213,20 +224,13 @@ const getMessageSegments = (content: string) => parseMessageSegments(content)
                 />
               </template>
             </template>
-
-            <!-- 生成失败提示 -->
-            <div
-              v-if="msg.errorMessage"
-              class="error-tip"
-              :title="msg.errorMessage"
-            >
-              <WarningOutlined />
-              <span>{{ msg.errorMessage }}</span>
-            </div>
           </div>
           <!-- 用户消息：纯文本 -->
           <template v-else>{{ msg.content }}</template>
         </div>
+
+        <!-- 生成失败兜底卡片：错误文案不写进气泡，只有最新一条可重新生成 -->
+        <AiErrorNotice v-if="msg.error" :error="msg.error" />
         <!-- 手动停止生成提示 -->
         <div v-if="msg.role === 'assistant' && msg.stopped" class="stop-tip">
           <stop-outlined />
@@ -370,6 +374,7 @@ const getMessageSegments = (content: string) => parseMessageSegments(content)
   .msg-main {
     display: flex;
     flex-direction: column;
+    gap: 0.4rem;
     max-width: 85%;
 
     &.user {
@@ -385,7 +390,6 @@ const getMessageSegments = (content: string) => parseMessageSegments(content)
     display: flex;
     align-items: center;
     gap: 0.3rem;
-    margin-top: 0.4rem;
     font-size: var(--text-xs);
     color: var(--color-text);
   }
@@ -424,16 +428,6 @@ const getMessageSegments = (content: string) => parseMessageSegments(content)
     border-left: 3px solid var(--color-primary);
     background: rgba(22, 119, 255, 0.08);
     border-radius: 0 0.4rem 0.4rem 0;
-  }
-
-  /* 生成失败提示：警示色文字 + 图标，鼠标悬浮显示具体错误 */
-  .error-tip {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    margin-top: 0.4rem;
-    font-size: var(--text-xs);
-    color: var(--color-danger);
   }
 }
 

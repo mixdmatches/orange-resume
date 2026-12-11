@@ -10,6 +10,7 @@ import {
 import type { ChatMessage, ToolCallInfo } from '@/types/ai'
 import type { AiSession } from '@/types/ai-sesstion'
 import type { Resume } from '@/types/resume'
+import { normalizeChatError } from '@/utils/ai-chat-error'
 import type { SseRetryInfo } from '@/utils/ai-sse-util.ts'
 
 /** 工具内部名 → 中文展示名映射 */
@@ -72,6 +73,11 @@ export function useAiChat(resume: Resume, scrollToBottom: () => void) {
     const res = await listSessionMessagesApi(id)
     const list: ChatMessage[] = (res.list || []).reverse().map(m => ({
       ...m,
+      // 历史消息里失败的那条也走兜底卡片，不展示后端原始报文
+      error:
+        m.streamStatus === 'failed'
+          ? normalizeChatError(m.errorMessage)
+          : undefined,
       toolCalls: m.toolCalls?.map(tc => ({
         ...tc,
         status: tc.status === 'calling' ? ('error' as const) : tc.status,
@@ -123,20 +129,13 @@ export function useAiChat(resume: Resume, scrollToBottom: () => void) {
     sessionId.value = null
   }
 
-  /** 发送消息 */
-  const handleSend = async () => {
-    const input = userInput.value.trim()
-    if (!input || loading.value) return
-
-    messages.value.push({ role: 'user', content: input })
-    userInput.value = ''
-    const assistantMsg = reactive<ChatMessage>({
-      role: 'assistant',
-      content: '',
-    })
-    messages.value.push(assistantMsg)
-    scrollToBottom()
-
+  /**
+   * 发起一次对话并把 SSE 事件写入目标气泡
+   * 失败时只记录兜底文案，原始报文留在详情里
+   * @param content 用户消息内容
+   * @param assistantMsg 要填充的 assistant 消息
+   */
+  const requestChat = async (content: string, assistantMsg: ChatMessage) => {
     let sid: string | null = null
     try {
       sid = await ensureSession()
@@ -152,7 +151,7 @@ export function useAiChat(resume: Resume, scrollToBottom: () => void) {
 
       for await (const event of agentChatStreamApi(
         sid,
-        { content: input },
+        { content },
         controller.signal,
         handleRetry,
       )) {
@@ -200,8 +199,7 @@ export function useAiChat(resume: Resume, scrollToBottom: () => void) {
         return
       }
       if (sessionId.value === sid) {
-        assistantMsg.errorMessage =
-          (error as Error).message || '请求失败，请重试'
+        assistantMsg.error = normalizeChatError(error)
       }
     } finally {
       if (sid) {
@@ -213,7 +211,25 @@ export function useAiChat(resume: Resume, scrollToBottom: () => void) {
       )
       // 清除重试状态
       retryInfo.value = null
+      scrollToBottom()
     }
+  }
+
+  /** 发送消息 */
+  const handleSend = async () => {
+    const input = userInput.value.trim()
+    if (!input || loading.value) return
+
+    messages.value.push({ role: 'user', content: input })
+    userInput.value = ''
+    const assistantMsg = reactive<ChatMessage>({
+      role: 'assistant',
+      content: '',
+    })
+    messages.value.push(assistantMsg)
+    scrollToBottom()
+
+    await requestChat(input, assistantMsg)
   }
 
   /** 停止当前视图会话的 AI 生成 */

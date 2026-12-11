@@ -1,3 +1,5 @@
+import type { ChatErrorInfo } from '@/utils/ai-chat-error'
+
 /** 工具调用状态 */
 export type ToolCallStatus = 'calling' | 'done' | 'error'
 
@@ -21,8 +23,8 @@ export interface ChatMessage {
   stopped?: boolean
   /** Agent 调用的工具列表（仅 assistant 消息可能有） */
   toolCalls?: ToolCallInfo[]
-  /** 生成失败时的错误详情（仅 failed 状态有值） */
-  errorMessage?: string | null
+  /** 生成失败时的兜底信息（不展示原始报文，仅详情里可见） */
+  error?: ChatErrorInfo | null
 }
 
 /** 对话请求参数 */
