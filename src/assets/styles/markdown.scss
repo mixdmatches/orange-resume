@@ -1,0 +1,126 @@
+// markdown.scss · Markdown 富文本（v-html）统一渲染样式
+// 必须是全局类：v-html 生成的节点不带组件 scoped 属性，scoped 样式命中不了
+.markdown-body {
+  line-height: 1.7;
+  word-break: break-word;
+
+  // 首尾元素去掉多余外边距，避免容器上下留白不均
+  > :first-child {
+    margin-top: 0;
+  }
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  p {
+    margin: 0 0 0.6rem;
+  }
+
+  // 标题：字号收敛到与正文同级，避免 h1 撑破窄容器
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 0.8rem 0 0.4rem;
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
+    line-height: 1.4;
+  }
+
+  strong {
+    font-weight: var(--font-semibold);
+  }
+
+  a {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 0.6rem;
+    padding-left: 1.6rem;
+  }
+
+  li {
+    margin-bottom: 0.3rem;
+  }
+  li > ul,
+  li > ol {
+    margin: 0.3rem 0 0;
+  }
+
+  // 行内代码：中性灰底，明暗主题下都可见
+  code {
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+    background: rgba(128, 128, 128, 0.16);
+  }
+
+  // 代码块：独立底色 + 横向滚动，内部 code 去掉行内样式
+  pre {
+    margin: 0 0 0.6rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.5rem;
+    background: rgba(128, 128, 128, 0.14);
+    overflow-x: auto;
+
+    code {
+      padding: 0;
+      background: transparent;
+      line-height: 1.6;
+      white-space: pre;
+    }
+  }
+
+  // 表格：display:block 让窄屏可横向滚动，单元格保持自动布局
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 0 0 0.6rem;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--color-border);
+    text-align: left;
+    word-break: break-word;
+  }
+
+  th {
+    background: rgba(128, 128, 128, 0.14);
+    font-weight: var(--font-semibold);
+  }
+
+  // 斑马纹：只作用于 tbody，避免表头被算进 nth-child
+  tbody tr:nth-child(even) {
+    background: rgba(128, 128, 128, 0.06);
+  }
+
+  blockquote {
+    margin: 0.4rem 0;
+    padding: 0.4rem 0.8rem;
+    border-left: 3px solid var(--color-primary);
+    background: rgba(22, 119, 255, 0.08);
+    border-radius: 0 0.4rem 0.4rem 0;
+  }
+
+  hr {
+    margin: 0.8rem 0;
+    border: none;
+    border-top: 1px solid var(--color-border);
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.4rem;
+  }
+}

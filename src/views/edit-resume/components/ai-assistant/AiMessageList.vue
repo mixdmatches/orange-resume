@@ -161,10 +161,7 @@ const getMessageSegments = (content: string) => parseMessageSegments(content)
       <div class="msg-main" :class="msg.role">
         <div v-if="showBubble(msg, idx)" class="bubble">
           <!-- AI 回复：工具调用卡片 + 打字动画 + Markdown 内容 -->
-          <div
-            v-if="msg.role === 'assistant'"
-            class="bubble-content markdown-body"
-          >
+          <div v-if="msg.role === 'assistant'" class="markdown-body">
             <!-- 工具调用态 -->
             <div
               v-if="msg.toolCalls && msg.toolCalls.length > 0"
@@ -392,42 +389,6 @@ const getMessageSegments = (content: string) => parseMessageSegments(content)
     gap: 0.3rem;
     font-size: var(--text-xs);
     color: var(--color-text);
-  }
-}
-
-.bubble-content {
-  :deep(p) {
-    margin: 0 0 0.6rem 0;
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-  :deep(strong) {
-    font-weight: 600;
-  }
-  :deep(ul),
-  :deep(ol) {
-    margin: 0 0 0.6rem 0;
-    padding-left: 1.6rem;
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-  :deep(li) {
-    margin-bottom: 0.3rem;
-  }
-  :deep(code) {
-    padding: 0.1rem 0.3rem;
-    border-radius: 0.3rem;
-    font-size: var(--text-xs);
-    background: rgba(0, 0, 0, 0.08);
-  }
-  :deep(blockquote) {
-    margin: 0.4rem 0;
-    padding: 0.4rem 0.8rem;
-    border-left: 3px solid var(--color-primary);
-    background: rgba(22, 119, 255, 0.08);
-    border-radius: 0 0.4rem 0.4rem 0;
   }
 }
 

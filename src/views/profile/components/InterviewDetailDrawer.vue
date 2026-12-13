@@ -307,25 +307,6 @@ const defaultOpenKeys = (detail: InterviewDetail) =>
   background: var(--color-surface-muted);
 }
 
-.markdown-body {
-  line-height: 1.8;
-  word-break: break-word;
-
-  :deep(h2) {
-    font-size: 1.1rem;
-    margin: 0.8rem 0 0.4rem;
-  }
-
-  :deep(p) {
-    margin: 0.4rem 0;
-  }
-
-  :deep(ul) {
-    margin: 0.4rem 0;
-    padding-left: 1.4rem;
-  }
-}
-
 /* ---------- 题目详情 ---------- */
 .rounds-section {
   .section-title {

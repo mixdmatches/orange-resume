@@ -245,7 +245,7 @@ const handleFinishClick = () => {
               </div>
               <div
                 v-else
-                class="summary-body"
+                class="summary-body markdown-body"
                 v-html="renderMarkdown(msg.content)"
               ></div>
               <div v-if="msg.stopped" class="stop-tip">
@@ -640,37 +640,8 @@ const handleFinishClick = () => {
 }
 
 .summary-body {
-  line-height: var(--leading-relaxed);
-  word-break: break-word;
   color: var(--color-text);
   font-size: var(--text-sm);
-
-  :deep(h2) {
-    font-size: var(--text-base);
-    font-weight: var(--font-semibold);
-    margin: var(--space-3) 0 var(--space-2);
-  }
-
-  :deep(p) {
-    margin: var(--space-2) 0;
-  }
-
-  :deep(ul) {
-    margin: var(--space-2) 0;
-    padding-left: var(--space-5);
-  }
-
-  :deep(li) {
-    margin: var(--space-1) 0;
-  }
-
-  :deep(code) {
-    padding: 2px var(--space-1);
-    border-radius: var(--radius-sm);
-    background: var(--color-bg-muted);
-    font-family: var(--font-mono);
-    font-size: 0.9em;
-  }
 }
 
 /* ============ 输入区（居中 820px） ============ */

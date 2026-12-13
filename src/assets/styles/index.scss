@@ -4,6 +4,7 @@
 @use './design-tokens.scss';
 @use './themes.scss';
 @use './utilities.scss';
+@use './markdown.scss';
 
 // 全局滚动条：保留极简滚动条，但不完全隐藏（提供视觉滚动反馈）
 ::-webkit-scrollbar {
