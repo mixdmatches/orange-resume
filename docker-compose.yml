@@ -1,0 +1,11 @@
+# 服务器上部署用：nginx 容器对外提供 80 端口，接口转发到宿主机 8080
+services:
+  web:
+    image: ghcr.io/mixdmatches/orange-resume:latest
+    container_name: orange-resume-web
+    restart: always
+    ports:
+      - "80:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    pull_policy: always
