@@ -3,6 +3,9 @@ import ModernTech from '@/template/modern-tech/index.vue'
 import MinimalClean from '@/template/minimal-clean/index.vue'
 import CreativeDesign from '@/template/creative-design/index.vue'
 import ProfessionalBusiness from '@/template/professional-business/index.vue'
+import ElegantSerif from '@/template/elegant-serif/index.vue'
+import DarkSidebar from '@/template/dark-sidebar/index.vue'
+import Editorial from '@/template/editorial/index.vue'
 import { computed, type Component } from 'vue'
 import type { Resume } from '@/types/resume'
 
@@ -49,6 +52,27 @@ export const templates: TemplateInfo[] = [
     description: '传统稳重、表格布局，适合金融/传统行业',
     component: ProfessionalBusiness,
     previewImage: '/templates/professional-business.png',
+  },
+  {
+    id: 'elegant-serif',
+    name: '典雅衬线',
+    description: '衬线标题配细线分隔，端庄克制，适合科研/教育/国企',
+    component: ElegantSerif,
+    previewImage: '/templates/elegant-serif.png',
+  },
+  {
+    id: 'dark-sidebar',
+    name: '深海侧栏',
+    description: '深色侧边栏集中展现联系方式与技能，主次分明，适合互联网/技术',
+    component: DarkSidebar,
+    previewImage: '/templates/dark-sidebar.png',
+  },
+  {
+    id: 'editorial',
+    name: '杂志编辑',
+    description: '大字报头配分栏时间轴与色块点缀，适合媒体/设计/品牌',
+    component: Editorial,
+    previewImage: '/templates/editorial.png',
   },
 ]
 
