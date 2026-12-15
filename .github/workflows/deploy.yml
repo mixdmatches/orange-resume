@@ -52,5 +52,5 @@ jobs:
             set -e
             cd /var/www/orange-resume-web
             docker compose pull
-            docker compose up -d
+            docker compose up -d --force-recreate
             docker image prune -f
