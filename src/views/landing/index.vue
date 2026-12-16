@@ -1,10 +1,6 @@
 ﻿<script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { motion } from 'motion-v'
-import TemplateThumb from '@/components/TemplateThumb.vue'
-import { templates } from '@/template/index'
-import { DEFAULT_RESUME } from '@/config/init-resume-data'
 
 const router = useRouter()
 
@@ -15,47 +11,25 @@ const goToTemplates = () => router.push('/template')
 
 /** 滚动检测：导航栏背景切换 */
 const scrolled = ref(false)
-onMounted(() => {
-  window.addEventListener('scroll', () => {
-    scrolled.value = window.scrollY > 20
-  })
-})
-
-/** 数字计数动画 */
-const stats = ref([
-  { value: 0, target: 6, suffix: '+', label: '精美模板' },
-  { value: 0, target: 2, suffix: '种', label: '导出格式' },
-  { value: 0, target: 0, suffix: '元', label: '使用费用' },
-  { value: 0, target: 100, suffix: '%', label: '免费使用' },
-])
+const updateScrolled = () => {
+  scrolled.value = window.scrollY > 20
+}
 
 onMounted(() => {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        stats.value.forEach((s, i) => {
-          if (s.target === 0) {
-            setTimeout(() => (s.value = 0), i * 100)
-            return
-          }
-          const duration = 1200
-          const start = performance.now()
-          const animate = (now: number) => {
-            const progress = Math.min((now - start) / duration, 1)
-            s.value = Math.floor(s.target * progress)
-            if (progress < 1) requestAnimationFrame(animate)
-          }
-          setTimeout(() => requestAnimationFrame(animate), i * 150)
-        })
-        observer.disconnect()
-      }
-    })
-  })
-  nextTick(() => {
-    const el = document.querySelector('.stats-band')
-    if (el) observer.observe(el)
-  })
+  updateScrolled()
+  window.addEventListener('scroll', updateScrolled, { passive: true })
 })
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', updateScrolled)
+})
+
+const stats = [
+  { value: '8', suffix: '套', label: '精美模板' },
+  { value: '2', suffix: '种', label: '导出格式' },
+  { value: '0', suffix: '元', label: '使用费用' },
+  { value: '100', suffix: '%', label: '免费使用' },
+]
 
 /** 功能亮点列表（单列纵向，每项：左小图标 + 右标题/描述/要点）*/
 const features = [
@@ -73,25 +47,20 @@ const features = [
   },
   {
     icon: '🏗️',
-    title: 'Local-First 架构',
-    desc: '编辑时秒级写入 IndexedDB，同时自动入同步队列异步上云。断网照样改，联网自动追平。多端用 updatedAt 时间戳对账，避免冲突覆盖。',
-    points: [
-      'IndexedDB 本地秒存',
-      '同步队列自动上云',
-      '离线可编辑',
-      '多端对账',
-    ],
+    title: '自动保存，随时继续',
+    desc: '编辑内容会自动保存在本机，网络不稳定也能继续修改；重新联网后，数据会自动同步到云端。',
+    points: ['本地即时保存', '自动同步云端', '离线可编辑', '多端继续编辑'],
   },
   {
     icon: '🎨',
-    title: '5 套风格化模板',
-    desc: '经典商务、极简干净、专业稳重、现代科技、创意设计——套模板不用从零开始，内容填好直接用。',
+    title: '8 套风格化模板',
+    desc: '经典商务、极简干净、专业稳重、现代科技、创意设计等多种风格，不用从零开始，内容填好直接用。',
     points: ['经典商务', '极简干净', '专业稳重', '现代科技', '创意设计'],
   },
   {
     icon: '🎙️',
     title: 'AI 模拟面试间',
-    desc: '独立面试间页面，流式 SSE 追问引擎，多轮对话还原真实面试。结束后自动生成评分与问题清单，帮你越练越稳。',
+    desc: '进入独立面试间，AI 会根据你的回答继续追问，模拟真实面试。结束后自动生成评分与问题清单，帮你越练越稳。',
     points: ['流式追问', '多轮对话', '评分清单', '面试历史'],
   },
 ]
@@ -108,7 +77,7 @@ const faqs = [
   },
   {
     q: '我的数据存在哪里，安全吗？',
-    a: '采用 Local-First 架构：编辑时秒级写入浏览器 IndexedDB，同时通过同步队列异步上云。即使断网也能继续编辑，联网后自动追平。AI 润色仅发送你选中的文本片段到 AI 接口，不传完整简历。',
+    a: '简历会优先保存在当前设备，并在网络可用时自动同步到云端。即使暂时断网也能继续编辑。AI 润色只发送你选中的文本片段，不会上传完整简历。',
   },
   {
     q: '支持哪些导出格式？',
@@ -124,11 +93,56 @@ const faqs = [
   },
 ]
 
-/** 移动端菜单 */
-const mobileMenuOpen = ref(false)
-
-/** 模板预览用的简历数据（DEFAULT_RESUME）*/
-const previewResume = { ...DEFAULT_RESUME, id: '1' }
+const landingTemplates = [
+  {
+    id: 'classic',
+    name: '经典模板',
+    description: '基础模板，无特殊设计',
+    variant: 'classic',
+  },
+  {
+    id: 'modern-tech',
+    name: '现代科技感',
+    description: '渐变背景、几何元素，适合科技行业',
+    variant: 'modern',
+  },
+  {
+    id: 'minimal-clean',
+    name: '极简清新',
+    description: '留白充足、排版简洁',
+    variant: 'minimal',
+  },
+  {
+    id: 'creative-design',
+    name: '创意设计',
+    description: '色彩丰富、卡片布局',
+    variant: 'creative',
+  },
+  {
+    id: 'professional-business',
+    name: '专业商务',
+    description: '传统稳重、表格布局',
+    variant: 'business',
+  },
+  {
+    id: 'elegant-serif',
+    name: '典雅衬线',
+    description: '端庄克制，适合科研与教育',
+    variant: 'serif',
+  },
+  {
+    id: 'dark-sidebar',
+    name: '深海侧栏',
+    description: '主次分明，适合互联网与技术',
+    variant: 'dark',
+  },
+  {
+    id: 'editorial',
+    name: '杂志编辑',
+    description: '大字报头与分栏时间轴',
+    variant: 'editorial',
+  },
+]
 </script>
 
 <template>
@@ -143,9 +157,6 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
 
         <div class="nav-actions">
           <button class="btn-primary-sm" @click="goToApp">登录 / 注册</button>
-          <button class="menu-toggle" @click="mobileMenuOpen = !mobileMenuOpen">
-            <span></span><span></span><span></span>
-          </button>
         </div>
       </div>
     </header>
@@ -155,43 +166,24 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
       <div class="hero-grid">
         <!-- 左侧文案 -->
         <div class="hero-left">
-          <motion.div
-            :initial="{ opacity: 0, y: 20 }"
-            :animate="{ opacity: 1, y: 0 }"
-            :transition="{ duration: 0.6 }"
-          >
+          <div class="hero-enter hero-enter-1">
             <div class="hero-pill">
               <span class="pill-dot"></span>
-              AI 驱动 · Local-First · 完全免费
+              AI 驱动 · 自动保存 · 完全免费
             </div>
-          </motion.div>
+          </div>
 
-          <motion.h1
-            :initial="{ opacity: 0, y: 30 }"
-            :animate="{ opacity: 1, y: 0 }"
-            :transition="{ duration: 0.7, delay: 0.1 }"
-            class="hero-title"
-          >
+          <h1 class="hero-title hero-enter hero-enter-2">
             写简历<br />
             <span class="hero-title-accent">不该这么累</span>
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            :initial="{ opacity: 0, y: 20 }"
-            :animate="{ opacity: 1, y: 0 }"
-            :transition="{ duration: 0.6, delay: 0.25 }"
-            class="hero-desc"
-          >
-            AI 帮你润色每一段经历，Local-First 架构离线可用，<br />
+          <p class="hero-desc hero-enter hero-enter-3">
+            AI 帮你润色每一段经历，断网也能继续编辑，<br />
             一键导出 PDF & JSON。专业简历，几分钟搞定。
-          </motion.p>
+          </p>
 
-          <motion.div
-            :initial="{ opacity: 0, y: 20 }"
-            :animate="{ opacity: 1, y: 0 }"
-            :transition="{ duration: 0.6, delay: 0.4 }"
-            class="hero-btns"
-          >
+          <div class="hero-btns hero-enter hero-enter-4">
             <button class="btn-primary" @click="goToApp">
               立即开始
               <svg
@@ -206,16 +198,11 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </button>
-          </motion.div>
+          </div>
         </div>
 
         <!-- 右侧：极简 SVG 线条插画（替代原 hero-visual 浮动卡组）-->
-        <motion.div
-          :initial="{ opacity: 0, scale: 0.96 }"
-          :animate="{ opacity: 1, scale: 1 }"
-          :transition="{ duration: 0.8, delay: 0.3 }"
-          class="hero-visual"
-        >
+        <div class="hero-visual hero-enter hero-enter-3">
           <svg viewBox="0 0 440 440" class="hero-visual-svg">
             <!-- 背景圆环 -->
             <circle
@@ -436,7 +423,7 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
               opacity="0.4"
             />
           </svg>
-        </motion.div>
+        </div>
       </div>
     </section>
 
@@ -451,29 +438,15 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
     </section>
 
     <!-- ========== 功能区（单列纵向）========== -->
-    <section class="features" id="features">
-      <motion.div
-        :initial="{ opacity: 0, y: 30 }"
-        :while-in-view="{ opacity: 1, y: 0 }"
-        :viewport="{ once: true, margin: '-80px' }"
-        :transition="{ duration: 0.6 }"
-        class="section-head"
-      >
+    <section id="features" class="features">
+      <div class="section-head">
         <span class="eyebrow">核心能力</span>
         <h2 class="section-title">不止于简历编辑器</h2>
         <p class="section-sub">从内容润色到隐私保护，每个环节都经过精心打磨</p>
-      </motion.div>
+      </div>
 
       <div class="feature-list">
-        <motion.div
-          v-for="(f, i) in features"
-          :key="f.title"
-          :initial="{ opacity: 0, y: 20 }"
-          :while-in-view="{ opacity: 1, y: 0 }"
-          :viewport="{ once: true, margin: '-60px' }"
-          :transition="{ duration: 0.5, delay: i * 0.08 }"
-          class="feature-row"
-        >
+        <div v-for="f in features" :key="f.title" class="feature-row">
           <div class="feature-icon-wrap">
             <span class="feature-icon">{{ f.icon }}</span>
           </div>
@@ -486,42 +459,40 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
               }}</span>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
 
-    <!-- ========== 模板展示（横向滚动 + 实时渲染）========== -->
-    <section class="templates" id="templates">
-      <motion.div
-        :initial="{ opacity: 0, y: 30 }"
-        :while-in-view="{ opacity: 1, y: 0 }"
-        :viewport="{ once: true, margin: '-80px' }"
-        :transition="{ duration: 0.6 }"
-        class="section-head"
-      >
+    <!-- ========== 模板展示（横向滚动）========== -->
+    <section id="templates" class="templates">
+      <div class="section-head">
         <span class="eyebrow">模板中心</span>
         <h2 class="section-title">挑一个喜欢的起点</h2>
-        <p class="section-sub">多种风格，总有一款适合你 · 卡片为实时渲染</p>
-      </motion.div>
+        <p class="section-sub">多种风格，总有一款适合你 · 快速预览</p>
+      </div>
 
       <div class="template-scroll">
-        <motion.div
-          v-for="(t, i) in templates"
+        <div
+          v-for="t in landingTemplates"
           :key="t.id"
-          :initial="{ opacity: 0, y: 20 }"
-          :while-in-view="{ opacity: 1, y: 0 }"
-          :viewport="{ once: true, margin: '-40px' }"
-          :transition="{ duration: 0.5, delay: i * 0.06 }"
           class="tpl-card"
           @click="goToTemplates"
         >
-          <!-- 实时渲染真实模板预览（非纯色占位）-->
           <div class="tpl-cover">
-            <TemplateThumb
-              :template-id="t.id"
-              :resume="previewResume"
-              :scale="0.3"
-            />
+            <div class="tpl-preview" :class="`tpl-preview-${t.variant}`">
+              <div class="preview-sidebar"></div>
+              <div class="preview-page">
+                <div class="preview-name"></div>
+                <div class="preview-title"></div>
+                <div class="preview-rule"></div>
+                <div class="preview-line preview-line-wide"></div>
+                <div class="preview-line"></div>
+                <div class="preview-line preview-line-short"></div>
+                <div class="preview-rule"></div>
+                <div class="preview-line preview-line-wide"></div>
+                <div class="preview-line"></div>
+              </div>
+            </div>
           </div>
           <div class="tpl-meta">
             <div>
@@ -530,33 +501,19 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
             </div>
             <span class="tpl-arrow">→</span>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
 
     <!-- ========== FAQ ========== -->
-    <section class="faq" id="faq">
-      <motion.div
-        :initial="{ opacity: 0, y: 30 }"
-        :while-in-view="{ opacity: 1, y: 0 }"
-        :viewport="{ once: true, margin: '-80px' }"
-        :transition="{ duration: 0.6 }"
-        class="section-head"
-      >
+    <section id="faq" class="faq">
+      <div class="section-head">
         <span class="eyebrow">常见问题</span>
         <h2 class="section-title">你可能想知道</h2>
-      </motion.div>
+      </div>
 
       <div class="faq-wrap">
-        <motion.div
-          v-for="(item, i) in faqs"
-          :key="item.q"
-          :initial="{ opacity: 0, y: 20 }"
-          :while-in-view="{ opacity: 1, y: 0 }"
-          :viewport="{ once: true, margin: '-30px' }"
-          :transition="{ duration: 0.5, delay: i * 0.06 }"
-          class="faq-item"
-        >
+        <div v-for="(item, i) in faqs" :key="item.q" class="faq-item">
           <button
             class="faq-q"
             :class="{ open: activeFaq === i }"
@@ -580,21 +537,15 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
           <div class="faq-a" :class="{ open: activeFaq === i }">
             <p>{{ item.a }}</p>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
 
     <!-- ========== CTA ========== -->
     <section class="cta">
-      <motion.div
-        :initial="{ opacity: 0, y: 20 }"
-        :while-in-view="{ opacity: 1, y: 0 }"
-        :viewport="{ once: true, margin: '-80px' }"
-        :transition="{ duration: 0.6 }"
-        class="cta-box"
-      >
+      <div class="cta-box">
         <h2 class="cta-title">现在就开始，<br />写一份让人记住的简历</h2>
-        <p class="cta-desc">登录后使用 · 免费 · Local-First 架构</p>
+        <p class="cta-desc">登录后使用 · 免费 · 自动保存</p>
         <button class="btn-primary btn-lg" @click="goToApp">
           免费开始使用
           <svg
@@ -609,7 +560,7 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
         </button>
-      </motion.div>
+      </div>
     </section>
 
     <!-- ========== Footer ========== -->
@@ -807,24 +758,6 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
   }
 }
 
-.menu-toggle {
-  display: none;
-  flex-direction: column;
-  gap: 4px;
-  padding: var(--space-2);
-  background: none;
-  border: none;
-  cursor: pointer;
-
-  span {
-    width: 20px;
-    height: 2px;
-    background: var(--color-text);
-    border-radius: 2px;
-    transition: var(--duration-base) var(--ease-out);
-  }
-}
-
 /* ========== Hero ========== */
 .hero {
   position: relative;
@@ -832,6 +765,37 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
   padding: 120px var(--space-8) 80px;
   display: flex;
   align-items: center;
+}
+
+.hero-enter {
+  animation: hero-enter 0.55s var(--ease-out) both;
+}
+
+.hero-enter-1 {
+  animation-delay: 0ms;
+}
+
+.hero-enter-2 {
+  animation-delay: 80ms;
+}
+
+.hero-enter-3 {
+  animation-delay: 160ms;
+}
+
+.hero-enter-4 {
+  animation-delay: 240ms;
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .hero-grid {
@@ -881,7 +845,7 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
 .hero-title {
   font-family: var(--font-display);
   // 收敛 hero 尺寸：整体字号下调两档，上限 44px；负字距 -0.04em 汉字显挤，减半
-  font-size: clamp(28px, 4vw, 44px);
+  font-size: clamp(32px, 4vw, 48px);
   font-weight: var(--font-bold);
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -894,7 +858,7 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
 }
 
 .hero-desc {
-  font-size: clamp(12px, 1.1vw, 13px);
+  font-size: clamp(14px, 1.15vw, 16px);
   color: var(--color-text-secondary);
   line-height: var(--leading-relaxed);
   margin-bottom: var(--space-8);
@@ -1059,7 +1023,8 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
 }
 
 .section-sub {
-  font-size: var(--text-xs);
+  font-size: 15px;
+  line-height: 1.7;
   color: var(--color-text-secondary);
 }
 
@@ -1102,7 +1067,7 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
 .feature-title {
   font-family: var(--font-display);
   // 与 section-title(32px) 拉开层级，避免喧宾夺主
-  font-size: var(--text-base);
+  font-size: 17px;
   font-weight: var(--font-semibold);
   color: var(--color-text);
   letter-spacing: -0.01em;
@@ -1110,7 +1075,7 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
 }
 
 .feature-desc {
-  font-size: var(--text-xs);
+  font-size: 14px;
   color: var(--color-text-secondary);
   line-height: var(--leading-relaxed);
   margin-bottom: var(--space-4);
@@ -1127,7 +1092,7 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
   background: var(--color-bg-muted);
   color: var(--color-text-secondary);
   border-radius: var(--radius-full);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: var(--font-medium);
 }
 
@@ -1174,6 +1139,147 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
   padding: var(--space-4);
   background: var(--color-bg-muted);
   overflow: hidden;
+}
+
+.tpl-preview {
+  position: relative;
+  width: 170px;
+  height: 240px;
+  display: flex;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 4px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.preview-sidebar {
+  width: 34%;
+  background: #e8eef8;
+}
+
+.preview-page {
+  flex: 1;
+  padding: 22px 16px;
+}
+
+.preview-name,
+.preview-title,
+.preview-rule,
+.preview-line {
+  display: block;
+  border-radius: 2px;
+  background: #cbd5e1;
+}
+
+.preview-name {
+  width: 56%;
+  height: 8px;
+  background: #334155;
+  margin-bottom: 7px;
+}
+
+.preview-title {
+  width: 38%;
+  height: 4px;
+  margin-bottom: 13px;
+}
+
+.preview-rule {
+  width: 100%;
+  height: 2px;
+  background: #94a3b8;
+  margin: 10px 0;
+}
+
+.preview-line {
+  width: 78%;
+  height: 4px;
+  margin-bottom: 6px;
+}
+
+.preview-line-wide {
+  width: 100%;
+}
+
+.preview-line-short {
+  width: 58%;
+}
+
+.tpl-preview-modern {
+  background: linear-gradient(135deg, #eff6ff, #fff 55%);
+
+  .preview-name {
+    background: #1677ff;
+  }
+}
+
+.tpl-preview-minimal {
+  .preview-page {
+    padding: 28px 22px;
+  }
+
+  .preview-name {
+    background: #1f2937;
+  }
+}
+
+.tpl-preview-creative {
+  .preview-sidebar {
+    background: #fbbf24;
+  }
+
+  .preview-name {
+    background: #ea580c;
+  }
+}
+
+.tpl-preview-business {
+  .preview-name {
+    background: #475569;
+  }
+
+  .preview-rule {
+    background: #475569;
+  }
+}
+
+.tpl-preview-serif {
+  .preview-name,
+  .preview-title,
+  .preview-line {
+    border-radius: 0;
+  }
+
+  .preview-name {
+    background: #3f3f46;
+  }
+}
+
+.tpl-preview-dark {
+  .preview-sidebar {
+    background: #1e293b;
+  }
+
+  .preview-name {
+    background: #0f172a;
+  }
+}
+
+.tpl-preview-editorial {
+  .preview-page {
+    padding: 18px 14px;
+  }
+
+  .preview-name {
+    width: 78%;
+    height: 12px;
+    background: #111827;
+  }
+
+  .preview-rule {
+    background: #f97316;
+  }
 }
 
 .tpl-meta {
@@ -1321,7 +1427,7 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
 }
 
 .cta-desc {
-  font-size: var(--text-xs);
+  font-size: 14px;
   color: var(--color-text-secondary);
   margin-bottom: var(--space-8);
 }
@@ -1384,26 +1490,43 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
 
 /* ========== 响应式 ========== */
 @media (max-width: 768px) {
-  .nav-actions .btn-ghost {
-    display: none;
-  }
-
-  .menu-toggle {
-    display: flex;
-  }
-
   .hero {
-    padding: 100px var(--space-5) 60px;
+    min-height: auto;
+    padding: 104px var(--space-5) 48px;
   }
 
   .hero-grid {
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 28px;
+  }
+
+  .hero-pill {
+    margin-bottom: var(--space-5);
+  }
+
+  .hero-title {
+    font-size: clamp(32px, 9vw, 40px);
+    margin-bottom: var(--space-5);
+  }
+
+  .hero-desc {
+    font-size: 15px;
+    line-height: 1.75;
+    margin-bottom: var(--space-6);
+
+    br {
+      display: none;
+    }
+  }
+
+  .btn-primary {
+    justify-content: center;
+    min-height: 48px;
+    font-size: 16px;
   }
 
   .hero-visual {
-    height: 320px;
-    order: -1;
+    height: 240px;
   }
 
   .stats-inner {
@@ -1418,12 +1541,58 @@ const previewResume = { ...DEFAULT_RESUME, id: '1' }
   .features,
   .templates,
   .faq {
-    padding: 60px var(--space-5);
+    padding: 72px var(--space-5);
+  }
+
+  .section-head {
+    margin-bottom: var(--space-8);
+  }
+
+  .section-title {
+    font-size: 26px;
+  }
+
+  .section-sub {
+    font-size: 14px;
+  }
+
+  .feature-row {
+    grid-template-columns: 44px 1fr;
+    gap: var(--space-4);
+    padding: var(--space-6) 0;
+  }
+
+  .feature-icon-wrap {
+    width: 44px;
+    height: 44px;
+  }
+
+  .feature-title {
+    font-size: 16px;
+  }
+
+  .feature-desc {
+    font-size: 14px;
+  }
+
+  .tpl-card {
+    flex-basis: 250px;
   }
 
   .hero-btns {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .tpl-preview {
+    width: 160px;
+    height: 226px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-enter {
+      animation: none;
+    }
   }
 }
 </style>

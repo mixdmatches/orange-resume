@@ -5,6 +5,7 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 import Icons from 'unplugin-icons/vite'
 import IconsResolver from 'unplugin-icons/resolver'
 import Components from 'unplugin-vue-components/vite'
+import { AntDesignVueResolver } from 'unplugin-vue-components/resolvers'
 import MotionResolver from 'motion-v/resolver'
 // https://vite.dev/config/
 export default defineConfig({
@@ -13,7 +14,11 @@ export default defineConfig({
     vue(),
     vueDevTools(),
     Components({
-      resolvers: [IconsResolver(), MotionResolver()],
+      resolvers: [
+        IconsResolver(),
+        MotionResolver(),
+        AntDesignVueResolver({ importStyle: false }),
+      ],
     }),
     Icons({}),
   ],
