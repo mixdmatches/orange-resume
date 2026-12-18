@@ -6,6 +6,7 @@ import { message, Modal } from 'ant-design-vue'
 import {
   ArrowLeftOutlined,
   ClockCircleOutlined,
+  LoadingOutlined,
   RobotOutlined,
   StopOutlined,
   TrophyOutlined,
@@ -259,7 +260,7 @@ const handleFinishClick = () => {
 
       <!-- 网络重试提示 -->
       <div v-if="retryInfo" class="retry-tip-bar">
-        <span class="retry-icon">🔄</span>
+        <loading-outlined class="retry-icon" />
         <span class="retry-text">
           网络波动，正在第 {{ retryInfo.retryCount }} 次重试…
         </span>
@@ -388,7 +389,7 @@ const handleFinishClick = () => {
   box-shadow: var(--shadow-sm);
   padding: var(--space-10) var(--space-8);
   text-align: center;
-  animation: fade-up var(--duration-normal) var(--ease-out);
+  animation: fade-up var(--duration-slow) var(--ease-out);
 }
 
 .welcome-icon {
@@ -485,7 +486,7 @@ const handleFinishClick = () => {
   display: flex;
   gap: var(--space-3);
   margin-bottom: var(--space-5);
-  animation: fade-up var(--duration-normal) var(--ease-out);
+  animation: fade-up var(--duration-slow) var(--ease-out);
 
   &.interviewer {
     justify-content: flex-start;
@@ -661,29 +662,20 @@ const handleFinishClick = () => {
 .retry-tip-bar {
   flex: none;
   padding: var(--space-2) var(--space-6);
-  background: var(--color-warning-bg, #fffbe6);
-  border-top: 1px solid var(--color-warning-border, #ffe58f);
+  background: var(--color-warning-bg);
+  border-top: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   font-size: var(--text-sm);
-  color: var(--color-warning-text, #d48806);
+  color: var(--color-warning);
   animation: retry-fade-in 0.2s ease;
 }
 
 .retry-icon {
-  display: inline-block;
-  animation: retry-spin 1s linear infinite;
-}
-
-@keyframes retry-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  display: inline-flex;
+  font-size: var(--text-sm);
 }
 
 @keyframes retry-fade-in {

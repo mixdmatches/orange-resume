@@ -1,0 +1,13 @@
+// =====================================================================
+// typography.scss
+// 展示字体：按落地页文案子集化后的 MiSans Medium（约 62KB）
+// 只用于品牌字标与展示级标题，正文仍走系统字体
+// =====================================================================
+
+@font-face {
+  font-family: 'Orange Display';
+  src: url('/fonts/orange-display.woff2') format('woff2');
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+}

@@ -72,12 +72,12 @@ const emit = defineEmits<{
   position: relative;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-primary);
   border-radius: var(--radius-md);
   padding: var(--space-3);
   cursor: pointer;
   transition:
     border-color var(--duration-base) var(--ease-out),
+    background var(--duration-base) var(--ease-out),
     box-shadow var(--duration-base) var(--ease-out),
     transform var(--duration-base) var(--ease-out);
 
@@ -91,13 +91,12 @@ const emit = defineEmits<{
     }
   }
 
-  // 超时记录：降低存在感 + 橙色左边框提醒
+  // 超时记录：淡琥珀底提示需跟进，右侧「建议跟进」文字保留强调
   &.stale {
-    opacity: 0.75;
-    border-left-color: var(--color-warning);
+    background: var(--color-warning-bg);
 
     &:hover {
-      opacity: 1;
+      background: var(--color-surface);
     }
   }
 }

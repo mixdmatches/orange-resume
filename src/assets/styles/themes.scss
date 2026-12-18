@@ -1,111 +1,145 @@
-// =====================================================================
+﻿// =====================================================================
 // themes.scss
 // 橘子简历 主题语义层
 // 通过 [data-theme='light'/'dark'] 切换语义变量
 // 组件直接用 var(--color-xxx) 引用，无需写 @include themify
+//
+// 色彩策略：Restrained
+// 纸白/墨黑承担结构与操作，橘色只出现在品牌与 AI 语境里
 // =====================================================================
 
-// @use 有模块作用域，原始色板变量（$gray-* / $blue-* 等）必须显式引入
-// as * 表示免命名空间直接引用；同模块多次 @use 时 CSS 只输出一次，不会重复
+// @use 有模块作用域，原始色板变量必须显式引入
 @use './design-tokens.scss' as *;
 
 // ============ Light Theme（默认）============
 :root,
 [data-theme='light'] {
   // 背景层
-  --color-bg: #{$gray-50}; // 最底层页面背景（极淡灰，卡片用 surface 白色凸显）
-  --color-bg-subtle: #{$gray-50}; // 微弱区分的背景
-  --color-bg-muted: #{$gray-100}; // 卡片底色 / 编辑区
-  --color-surface: #{$gray-0}; // 卡片/弹层表面
-  --color-surface-hover: #{$gray-50}; // 卡片 hover 表面
+  --color-bg: #{$ink-50}; // 页面底色（微微偏暖的纸灰）
+  --color-bg-subtle: #{$paper};
+  --color-bg-muted: #{$ink-100}; // 卡片内底色 / 编辑区
+  --color-surface: #{$paper}; // 卡片/弹层表面
+  --color-surface-hover: #{$ink-50};
+  --color-surface-inverse: #{$ink-900}; // 深色媒体块 / 反白区块
+  --color-band-dark: #0c0c0d; // 深色通栏（两种主题下都保持深色）
 
   // 边框
-  --color-border: #{$gray-200}; // 默认 1px 边框
-  --color-border-strong: #{$gray-300}; // 强调边框（输入框 focus 等）
+  --color-border: #{$ink-200};
+  --color-border-strong: #{$ink-300};
+  --color-hairline: rgba(16, 16, 16, 0.08);
 
   // 文字
-  --color-text: #{$gray-900}; // 主文字
-  --color-text-secondary: #{$gray-600}; // 次要文字
-  --color-text-tertiary: #{$gray-400}; // 占位/禁用
-  --color-text-inverse: #{$gray-0}; // 深色背景上的文字
+  --color-text: #{$ink-900};
+  --color-text-secondary: #{$ink-500};
+  --color-text-tertiary: #{$ink-400};
+  --color-text-inverse: #{$paper};
 
-  // 主色
-  --color-primary: #{$blue-500};
-  --color-primary-hover: #{$blue-600};
-  --color-primary-pressed: #{$blue-700};
-  --color-primary-bg: #{$blue-50}; // 主色浅底（按钮 hover bg、tag bg）
-  --color-primary-border: #{$blue-200};
+  // 主操作色（墨黑，承担一切「动作」）
+  --color-primary: #{$ink-900};
+  --color-primary-hover: #{$ink-700};
+  --color-primary-pressed: #000;
+  --color-primary-bg: #{$ink-100};
+  --color-primary-border: #{$ink-200};
+
+  // 品牌与 AI 强调色（唯一饱和色，克制使用）
+  --color-accent: #{$orange-500};
+  --color-accent-hover: #{$orange-600};
+  --color-accent-text: #{$orange-700};
+  --color-accent-soft: #{$orange-50};
+  --color-accent-border: #{$orange-200};
 
   // 功能色
   --color-success: #{$green-500};
-  --color-success-bg: #{$green-500}14; // 8% alpha
-  --color-warning: #{$amber-500};
-  --color-warning-bg: #{$amber-500}14;
+  --color-success-bg: #{$green-500}14;
+  --color-warning: #{$amber-600};
+  --color-warning-bg: #{$amber-600}14;
   --color-danger: #{$red-500};
   --color-danger-bg: #{$red-500}14;
-  --color-info: #{$blue-500};
-  --color-info-bg: #{$blue-50};
+  --color-info: #{$ink-900};
+  --color-info-bg: #{$ink-100};
 
-  // 阴影（苹果风极轻）
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.08);
-  --shadow-xl: 0 20px 50px rgba(0, 0, 0, 0.1);
+  // 阴影（有方向的柔和投影，靠 1px 描线建立层次）
+  --shadow-xs: 0 1px 2px rgba(16, 16, 16, 0.05);
+  --shadow-sm: 0 2px 6px -1px rgba(16, 16, 16, 0.06);
+  --shadow-md: 0 8px 24px -12px rgba(16, 16, 16, 0.2);
+  --shadow-lg: 0 24px 60px -24px rgba(16, 16, 16, 0.28);
+  --shadow-xl: 0 40px 100px -40px rgba(16, 16, 16, 0.35);
 
-  // 焦点环
-  --focus-ring: 0 0 0 3px rgba(22, 119, 255, 0.18);
+  // 焦点环（用品牌橘，键盘用户一眼可辨）
+  --focus-ring: 0 0 0 3px rgba(255, 90, 31, 0.24);
+
+  // 选中的文字
+  --selection-bg: #{rgba(255, 90, 31, 0.18)};
 }
 
 // ============ Dark Theme ============
 [data-theme='dark'] {
-  // 背景层（纯黑底，更接近苹果暗色）
-  --color-bg: #000;
+  // 背景层
+  --color-bg: #0a0a0a;
   --color-bg-subtle: #0a0a0a;
   --color-bg-muted: #171717;
-  --color-surface: #0a0a0a;
-  --color-surface-hover: #171717;
+  --color-surface: #121212;
+  --color-surface-hover: #1a1a1a;
+  --color-surface-inverse: #f5f5f2;
+  --color-band-dark: #181818;
 
   // 边框
-  --color-border: #262626;
-  --color-border-strong: #404040;
+  --color-border: #262625;
+  --color-border-strong: #3a3a37;
+  --color-hairline: rgba(255, 255, 255, 0.1);
 
   // 文字
-  --color-text: #fafafa;
-  --color-text-secondary: #a3a3a3;
-  --color-text-tertiary: #525252;
-  --color-text-inverse: #171717;
+  --color-text: #f5f5f2;
+  --color-text-secondary: #a3a39c;
+  --color-text-tertiary: #6e6e68;
+  --color-text-inverse: #0a0a0a;
 
-  // 主色（暗色保持主色不变，但浅底改为半透明）
-  --color-primary: #{$blue-500};
-  --color-primary-hover: #{$blue-400};
-  --color-primary-pressed: #{$blue-600};
-  --color-primary-bg: rgba(22, 119, 255, 0.12);
-  --color-primary-border: rgba(22, 119, 255, 0.35);
+  // 主操作色（暗色下反转为纸白）
+  --color-primary: #f5f5f2;
+  --color-primary-hover: #fff;
+  --color-primary-pressed: #d8d8d2;
+  --color-primary-bg: rgba(255, 255, 255, 0.07);
+  --color-primary-border: rgba(255, 255, 255, 0.18);
 
-  // 功能色（暗色稍提亮）
-  --color-success: #{$green-500};
-  --color-success-bg: rgba(34, 197, 94, 0.15);
-  --color-warning: #{$amber-500};
-  --color-warning-bg: rgba(245, 158, 11, 0.15);
-  --color-danger: #{$red-500};
-  --color-danger-bg: rgba(239, 68, 68, 0.15);
-  --color-info: #{$blue-500};
-  --color-info-bg: rgba(22, 119, 255, 0.15);
+  // 品牌与 AI 强调色（暗色稍提亮，保证对比）
+  --color-accent: #ff6b35;
+  --color-accent-hover: #ff8355;
+  --color-accent-text: #ff9b6e;
+  --color-accent-soft: rgba(255, 90, 31, 0.14);
+  --color-accent-border: rgba(255, 90, 31, 0.36);
 
-  // 阴影（暗色用更深的黑）
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.65);
-  --shadow-xl: 0 20px 50px rgba(0, 0, 0, 0.7);
+  // 功能色
+  --color-success: #34d399;
+  --color-success-bg: rgba(52, 211, 153, 0.14);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.14);
+  --color-danger: #f87171;
+  --color-danger-bg: rgba(248, 113, 113, 0.14);
+  --color-info: #f5f5f2;
+  --color-info-bg: rgba(255, 255, 255, 0.07);
 
-  // 焦点环
-  --focus-ring: 0 0 0 3px rgba(22, 119, 255, 0.35);
+  // 阴影（暗色用更深的黑，避免发灰）
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 2px 6px -1px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 8px 24px -12px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+  --shadow-xl: 0 40px 100px -40px rgba(0, 0, 0, 0.9);
+
+  --focus-ring: 0 0 0 3px rgba(255, 107, 53, 0.35);
+  --selection-bg: rgba(255, 107, 53, 0.3);
+}
+
+// ============ 浏览器表面：选中文本 / 焦点环 ============
+::selection {
+  background: var(--selection-bg);
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 // ============ 过渡：主题切换时颜色平滑变化 ============
-// 仅对主题相关属性应用，避免影响动画性能
 @media (prefers-reduced-motion: no-preference) {
   html {
     transition:

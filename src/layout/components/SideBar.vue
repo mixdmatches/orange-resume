@@ -5,6 +5,7 @@ import { header_nav_items } from '@/router'
 import type { HeaderNavItem } from '@/router'
 import LineMdGithub from '~icons/line-md/github'
 import ThemeIcon from '@/components/ThemeIcon.vue'
+import BrandLogo from '@/components/BrandLogo.vue'
 import NavDropdown from './NavDropdown.vue'
 
 const router = useRouter()
@@ -51,12 +52,7 @@ const isItem = (
     <div class="header-inner">
       <!-- 左侧：品牌区（logo + 文字）-->
       <div class="header-brand" @click="router.push('/')">
-        <img
-          class="brand-logo"
-          src="~@/assets/images/logo.png"
-          alt="橘子简历"
-        />
-        <span class="brand-name">橘子简历</span>
+        <brand-logo :size="26" />
       </div>
 
       <!-- 中间：横向导航菜单 -->
@@ -82,9 +78,6 @@ const isItem = (
             :class="{ active: activePath === item.path }"
             @click="handleClick(item.path)"
           >
-            <span class="nav-icon">
-              <component :is="item.icon()" />
-            </span>
             <span class="nav-label">{{ item.label }}</span>
           </button>
         </template>
@@ -124,12 +117,8 @@ const isItem = (
   gap: var(--space-6);
 
   @media (max-width: 768px) {
-    padding: 0 var(--space-5);
-    gap: var(--space-4);
-
-    .header-nav {
-      display: none;
-    }
+    padding: 0 var(--space-4);
+    gap: var(--space-3);
   }
 }
 
@@ -137,26 +126,19 @@ const isItem = (
 .header-brand {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
   cursor: pointer;
   flex-shrink: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
 
-  .brand-logo {
-    height: 32px;
-    width: auto;
-    object-fit: contain;
+  &:hover {
+    opacity: 0.72;
   }
 
-  .brand-name {
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: var(--font-semibold);
-    letter-spacing: var(--tracking-tight);
-    color: var(--color-text);
-  }
-
-  &:hover .brand-name {
-    color: var(--color-primary);
+  @media (max-width: 768px) {
+    // 窄屏只留图形，把空间让给导航
+    :deep(.brand-word) {
+      display: none;
+    }
   }
 }
 
@@ -164,22 +146,29 @@ const isItem = (
 .header-nav {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .nav-item {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 36px;
+  height: 34px;
   padding: 0 var(--space-3);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   background: transparent;
   cursor: pointer;
   font-size: var(--text-xs);
   font-weight: var(--font-medium);
   color: var(--color-text-secondary);
+  white-space: nowrap;
   transition:
     background var(--duration-fast) var(--ease-out),
     color var(--duration-fast) var(--ease-out);
@@ -190,26 +179,9 @@ const isItem = (
   }
 
   &.active {
-    background: var(--color-primary-bg);
-    color: var(--color-primary);
+    background: var(--color-bg-muted);
+    color: var(--color-text);
     font-weight: var(--font-semibold);
-
-    .nav-icon {
-      color: var(--color-primary);
-    }
-  }
-
-  .nav-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    color: var(--color-text-tertiary);
-    transition: color var(--duration-fast) var(--ease-out);
-  }
-
-  .nav-label {
-    line-height: 1;
   }
 }
 
@@ -225,11 +197,11 @@ const isItem = (
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   background: transparent;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   cursor: pointer;
   color: var(--color-text-secondary);
   transition:
@@ -239,6 +211,11 @@ const isItem = (
   &:hover {
     background: var(--color-bg-muted);
     color: var(--color-text);
+  }
+
+  :deep(svg) {
+    width: 18px;
+    height: 18px;
   }
 }
 </style>

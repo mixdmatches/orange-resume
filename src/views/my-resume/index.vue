@@ -5,6 +5,7 @@ import {
   PlusOutlined,
   VerticalAlignTopOutlined,
   CheckSquareOutlined,
+  FileTextOutlined,
 } from '@ant-design/icons-vue'
 import type { Resume } from '@/types/resume'
 import { useResumeList } from './composables/useResumeList'
@@ -158,7 +159,16 @@ const handleCardClick = (item: Resume) => {
       />
     </section>
 
-    <a-empty v-else :image-style="{ height: '200px' }" description="暂无简历" />
+    <div v-else class="resume-empty">
+      <div class="empty-mark">
+        <file-text-outlined />
+      </div>
+      <h2 class="empty-title">还没有简历</h2>
+      <p class="empty-desc">创建第一份简历，几分钟内就能直接投递</p>
+      <a-button type="primary" :icon="h(PlusOutlined)" @click="handleAddResume">
+        新建简历
+      </a-button>
+    </div>
   </div>
 </template>
 
@@ -168,5 +178,42 @@ const handleCardClick = (item: Resume) => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: var(--space-5);
+}
+
+/* ============ 空状态 ============ */
+.resume-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-16) var(--space-6);
+  text-align: center;
+
+  .empty-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    font-size: 28px;
+    color: var(--color-text-tertiary);
+    background: var(--color-bg-muted);
+    border-radius: var(--radius-2xl);
+    margin-bottom: var(--space-2);
+  }
+
+  .empty-title {
+    font-size: var(--text-lg);
+    font-weight: var(--font-semibold);
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .empty-desc {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    margin: 0 0 var(--space-3);
+  }
 }
 </style>

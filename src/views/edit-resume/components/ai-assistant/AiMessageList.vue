@@ -357,7 +357,7 @@ const getMessageSegments = (content: string) => parseMessageSegments(content)
 
   &.user .bubble {
     background: var(--color-primary);
-    color: var(--color-text);
+    color: var(--color-text-inverse);
     border-bottom-right-radius: 0.2rem;
   }
 

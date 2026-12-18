@@ -34,9 +34,9 @@ const handleLogout = () => {
  */
 const handleDeleteAccount = () => {
   Modal.confirm({
-    title: '确认退出登录？',
-    content: '退出后需重新登录才能访问简历数据',
-    okText: '退出登录',
+    title: '确认注销账号？',
+    content: '注销后账号及云端全部数据将被永久删除，无法恢复',
+    okText: '注销账号',
     cancelText: '取消',
     okType: 'danger',
     onOk: async () => {
@@ -128,7 +128,7 @@ const handleDeleteAccount = () => {
     color: var(--color-text);
 
     &.danger {
-      color: var(--color-error);
+      color: var(--color-danger);
     }
 
     .ant-tag {

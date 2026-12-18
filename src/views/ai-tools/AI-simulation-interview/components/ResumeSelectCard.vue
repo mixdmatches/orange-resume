@@ -140,7 +140,7 @@ const handleDrop = (e: DragEvent) => {
           v-model:value="currentValue"
           :options="options"
           placeholder="请选择简历"
-          :allowClear="true"
+          :allow-clear="true"
           style="min-width: 320px; width: 100%"
         />
         <a-space>
@@ -157,7 +157,7 @@ const handleDrop = (e: DragEvent) => {
 
       <div v-if="selectedResume" class="resume-summary">
         <a-space direction="vertical" size="middle">
-          <a-tag color="blue">当前简历</a-tag>
+          <a-tag>当前简历</a-tag>
           <div class="summary-line">
             <span class="label">标题：</span>
             <span>{{ selectedResume.title }}</span>
@@ -181,13 +181,13 @@ const handleDrop = (e: DragEvent) => {
     <!-- ============ 外部简历上传 ============ -->
     <template v-else>
       <a-upload-dragger
-        v-model:fileList="fileList"
+        v-model:file-list="fileList"
         name="file"
-        :maxCount="1"
+        :max-count="1"
         :before-upload="beforeUpload"
+        accept=".docx,.pdf,.json,.txt,.md"
         @change="handleChange"
         @drop="handleDrop"
-        accept=".docx,.pdf,.json,.txt,.md"
       >
         <div class="upload-icon">
           <InboxOutlined />

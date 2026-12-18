@@ -1,14 +1,18 @@
 import dayjs from 'dayjs'
 import type { ApplicationStatus, StatusMeta } from '@/types/job-track'
+  ApplicationStatus,
+  StatusMeta,
+  StatusTone,
+} from '@/types/job-track'
 import { STATUS_LIST, STATUS_MAP } from '@/constants/job-track'
 
-/** 未知状态的兜底元信息，防止脏数据导致渲染崩溃 */
+  color: 'default',
 const FALLBACK_META: StatusMeta = {
   key: 'no_response',
-  label: '未知',
-  color: 'default',
-  order: 99,
-  terminal: false,
+  active: '#5c5c57',
+  success: '#16924a',
+  danger: '#dc2626',
+  muted: '#b4b4ad',
 }
 
 /** 安全获取状态元信息，未知状态返回兜底值而非 undefined */

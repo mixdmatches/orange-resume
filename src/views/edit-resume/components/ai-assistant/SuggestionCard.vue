@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { CheckOutlined, EditOutlined } from '@ant-design/icons-vue'
 import type { SuggestionItem } from '@/types/ai'
 
@@ -98,7 +98,7 @@ const getFieldLabel = (field: string) => FIELD_NAME_MAP[field] || field
 
 .card-header {
   padding: 0.5rem 0.8rem;
-  background: rgba(22, 119, 255, 0.04);
+  background: rgba(255, 90, 31, 0.05);
   border-bottom: 1px solid var(--color-border);
 }
 

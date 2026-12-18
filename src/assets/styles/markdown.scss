@@ -1,4 +1,4 @@
-// markdown.scss · Markdown 富文本（v-html）统一渲染样式
+﻿// markdown.scss · Markdown 富文本（v-html）统一渲染样式
 // 必须是全局类：v-html 生成的节点不带组件 scoped 属性，scoped 样式命中不了
 .markdown-body {
   line-height: 1.7;
@@ -106,10 +106,10 @@
 
   blockquote {
     margin: 0.4rem 0;
-    padding: 0.4rem 0.8rem;
-    border-left: 3px solid var(--color-primary);
-    background: rgba(22, 119, 255, 0.08);
-    border-radius: 0 0.4rem 0.4rem 0;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid rgba(255, 90, 31, 0.16);
+    background: rgba(255, 90, 31, 0.07);
+    border-radius: 0.5rem;
   }
 
   hr {

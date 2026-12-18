@@ -30,39 +30,32 @@ const cards = computed(() => [
     label: '总投递',
     value: String(stats.value.total),
     icon: SendOutlined,
-    color: 'var(--color-primary)',
   },
   {
     label: '在跑机会',
     value: String(stats.value.active),
     icon: ThunderboltOutlined,
-    color: 'var(--color-success)',
   },
   {
     label: '面试转化率',
     value: `${Math.round(stats.value.interviewRate * 100)}%`,
     icon: RiseOutlined,
-    color: 'var(--color-info)',
   },
   {
     label: 'Offer 率',
     value: `${Math.round(stats.value.offerRate * 100)}%`,
     icon: GiftOutlined,
-    color: 'var(--color-success)',
   },
   {
     label: '平均响应',
     value: `${stats.value.avgResponseDays.toFixed(1)} 天`,
     icon: ClockCircleOutlined,
-    color: 'var(--color-warning)',
   },
   {
     label: '超时需跟进',
     value: String(stats.value.staleCount),
     icon: WarningOutlined,
-    color: stats.value.staleCount
-      ? 'var(--color-danger)'
-      : 'var(--color-text-tertiary)',
+    danger: stats.value.staleCount > 0,
   },
 ])
 </script>
@@ -71,14 +64,17 @@ const cards = computed(() => [
   <section class="stats-panel">
     <!-- 数字卡片网格 -->
     <div class="stat-grid">
-      <div v-for="card in cards" :key="card.label" class="stat-card">
-        <div class="stat-icon" :style="{ color: card.color }">
+      <div
+        v-for="card in cards"
+        :key="card.label"
+        class="stat-card"
+        :class="{ 'is-danger': card.danger }"
+      >
+        <div class="stat-icon">
           <component :is="card.icon" />
         </div>
         <div class="stat-content">
-          <div class="stat-value" :style="{ color: card.color }">
-            {{ card.value }}
-          </div>
+          <div class="stat-value">{{ card.value }}</div>
           <div class="stat-label">{{ card.label }}</div>
         </div>
       </div>
@@ -153,6 +149,7 @@ const cards = computed(() => [
   background: var(--color-surface);
   border-radius: var(--radius-md);
   flex-shrink: 0;
+  color: var(--color-text-tertiary);
 }
 
 .stat-value {
@@ -160,12 +157,25 @@ const cards = computed(() => [
   font-weight: var(--font-bold);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
+  color: var(--color-text);
 }
 
 .stat-label {
   font-size: 12px;
   color: var(--color-text-tertiary);
   margin-top: 2px;
+}
+
+// 仅「超时需跟进」保留 danger 语义，其余数字统一墨色
+.stat-card.is-danger {
+  .stat-icon {
+    color: var(--color-danger);
+    background: var(--color-danger-bg);
+  }
+
+  .stat-value {
+    color: var(--color-danger);
+  }
 }
 
 .stage-bars {

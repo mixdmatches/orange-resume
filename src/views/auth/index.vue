@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import LoginForm from './components/LoginForm.vue'
 import RegisterForm from './components/RegisterForm.vue'
 import ForgotForm from './components/ForgotForm.vue'
+import BrandLogo from '@/components/BrandLogo.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -43,73 +44,16 @@ onMounted(() => {
   <div class="auth-page">
     <!-- ============ 左侧品牌区 ============ -->
     <aside class="brand-side">
-      <svg
-        class="brand-deco"
-        viewBox="0 0 480 600"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
-          <line
-            v-for="i in 9"
-            :key="`v${i}`"
-            :x1="i * 60"
-            y1="0"
-            :x2="i * 60"
-            y2="600"
-          />
-          <line
-            v-for="i in 11"
-            :key="`h${i}`"
-            x1="0"
-            :y1="i * 60"
-            x2="480"
-            :y2="i * 60"
-          />
-        </g>
-        <circle
-          cx="240"
-          cy="300"
-          r="180"
-          fill="none"
-          stroke="rgba(22,119,255,0.5)"
-          stroke-width="1"
-        />
-        <circle
-          cx="240"
-          cy="300"
-          r="140"
-          fill="none"
-          stroke="rgba(255,255,255,0.15)"
-          stroke-width="1"
-        />
-        <circle
-          cx="240"
-          cy="300"
-          r="100"
-          fill="none"
-          stroke="rgba(255,255,255,0.25)"
-          stroke-width="1"
-        />
-        <circle cx="240" cy="300" r="56" fill="#1677ff" opacity="0.92" />
-        <circle cx="380" cy="160" r="8" fill="#1677ff" />
-        <circle
-          cx="380"
-          cy="160"
-          r="20"
-          fill="none"
-          stroke="rgba(22,119,255,0.4)"
-          stroke-width="1"
-        />
-        <circle cx="100" cy="440" r="6" fill="#69b1ff" />
-      </svg>
-
       <div class="brand-content">
-        <div class="brand-mark">
-          <img src="~@/assets/images/logo.png" alt="橘子简历" />
-        </div>
-        <h1 class="brand-title">橘子简历</h1>
-        <p class="brand-tagline">用 AI 陪你打造一份好简历</p>
+        <brand-logo :size="30" class="brand-logo" />
+        <h1 class="brand-title">把经历写成<br />一份好简历</h1>
+        <ul class="brand-points">
+          <li>AI 建议可见、可拒、可撤销</li>
+          <li>本地优先保存，断网也能继续写</li>
+          <li>8 套模板，一键导出 PDF</li>
+        </ul>
       </div>
+      <span class="brand-foot">橘子简历 · AI 简历工作台</span>
     </aside>
 
     <!-- ============ 右侧表单区 ============ -->
@@ -146,7 +90,6 @@ onMounted(() => {
             v-model:active-key="activeTab"
             centered
             :tabbar-style="{
-              borderBottom: '1px solid var(--color-border)',
               marginBottom: '1.5rem',
             }"
           >
@@ -172,58 +115,76 @@ onMounted(() => {
   grid-template-columns: 1fr 1fr;
   height: 100vh;
   overflow: hidden;
+  background: var(--color-surface);
 }
 
 /* ============ 左侧品牌区 ============ */
 .brand-side {
   position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-text);
-  color: var(--color-text-inverse);
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(40px, 6vw, 72px);
+  background: #0c0c0d;
+  color: #fff;
   overflow: hidden;
 
-  .brand-deco {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0.95;
+  .brand-logo {
+    color: #fff;
   }
 
   .brand-content {
     position: relative;
     z-index: 1;
-    text-align: center;
-    padding: 0 var(--space-8);
-  }
-
-  .brand-mark {
     display: flex;
-    justify-content: center;
-    margin-bottom: var(--space-6);
-
-    img {
-      width: 56px;
-      height: auto;
-      filter: brightness(0) invert(1);
-    }
+    flex-direction: column;
+    gap: var(--space-8);
+    max-width: 420px;
+    margin-top: auto;
+    margin-bottom: auto;
   }
 
   .brand-title {
-    font-family: var(--font-display), serif;
-    font-size: var(--text-4xl);
-    font-weight: var(--font-bold);
-    letter-spacing: var(--tracking-tight);
+    font-family: var(--font-brand);
+    font-size: clamp(2rem, 3.4vw, 3rem);
+    font-weight: var(--font-semibold);
+    line-height: 1.18;
+    letter-spacing: var(--tracking-display);
     color: #fff;
-    margin-bottom: var(--space-3);
   }
 
-  .brand-tagline {
-    font-size: var(--text-lg);
-    color: rgba(255, 255, 255, 0.7);
-    line-height: var(--leading-relaxed);
+  .brand-points {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    li {
+      position: relative;
+      padding-left: var(--space-5);
+      font-size: var(--text-xs);
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.58);
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0.62em;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--color-accent);
+      }
+    }
+  }
+
+  .brand-foot {
+    position: relative;
+    z-index: 1;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.34);
   }
 }
 
@@ -233,16 +194,15 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: var(--space-8);
-  background: var(--color-bg);
+  background: var(--color-surface);
 
   .form-card {
     width: 100%;
     max-width: 400px;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-3xl);
     padding: var(--space-8) var(--space-8) var(--space-6);
-    box-shadow: var(--shadow-sm);
   }
 
   .form-header {
@@ -251,24 +211,26 @@ onMounted(() => {
   }
 
   .form-title {
-    font-family: var(--font-display), serif;
-    font-size: var(--text-2xl);
+    font-family: var(--font-brand);
+    font-size: var(--text-3xl);
     font-weight: var(--font-semibold);
     color: var(--color-text);
-    letter-spacing: var(--tracking-tight);
+    letter-spacing: var(--tracking-display);
     margin-bottom: var(--space-2);
   }
 
   .form-subtitle {
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
     color: var(--color-text-secondary);
   }
 }
 
 /* ============ 响应式 ============ */
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .auth-page {
     grid-template-columns: 1fr;
+    height: auto;
+    min-height: 100vh;
   }
 
   .brand-side {
@@ -277,6 +239,7 @@ onMounted(() => {
 
   .form-side {
     padding: var(--space-5);
+    min-height: 100vh;
   }
 }
 </style>

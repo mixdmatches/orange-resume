@@ -27,6 +27,7 @@ note.md
 .agents/*
 .claude/*
 .trae/*
+.impeccable/*
 skills-lock.json
 
 .env.development

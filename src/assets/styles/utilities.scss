@@ -31,16 +31,16 @@
 
   .page-title {
     font-family: var(--font-display);
-    font-size: var(--text-base);
+    font-size: var(--text-2xl);
     font-weight: var(--font-semibold);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-tight);
+    line-height: 1.15;
+    letter-spacing: var(--tracking-display);
     color: var(--color-text);
   }
 
   .page-subtitle {
-    margin-top: var(--space-1);
-    font-size: var(--text-xs);
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
     color: var(--color-text-secondary);
     line-height: var(--leading-normal);
   }
@@ -57,6 +57,10 @@
     align-items: flex-start;
     gap: var(--space-3);
 
+    .page-title {
+      font-size: var(--text-xl);
+    }
+
     .page-actions {
       width: 100%;
     }
@@ -68,12 +72,11 @@
 .section-block {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   padding: var(--space-6);
   margin-bottom: var(--space-6);
 
   .block-title {
-    // 中文界面：去掉 uppercase + 宽字距装饰，靠字号字重区分层级
     font-size: var(--text-base);
     font-weight: var(--font-semibold);
     color: var(--color-text);
@@ -93,13 +96,14 @@
 .base-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   transition:
     border-color var(--duration-base) var(--ease-out),
-    background var(--duration-base) var(--ease-out);
+    box-shadow var(--duration-base) var(--ease-out);
 
   &:hover {
-    border-color: var(--color-primary-border);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-sm);
   }
 }
 
@@ -108,19 +112,21 @@
 .btn-primary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   padding: 0 var(--space-5);
   height: 36px;
   background: var(--color-primary);
   color: var(--color-text-inverse);
   border: 1px solid var(--color-primary);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
   cursor: pointer;
   transition:
     background var(--duration-base) var(--ease-out),
-    border-color var(--duration-base) var(--ease-out);
+    border-color var(--duration-base) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 
   &:hover {
     background: var(--color-primary-hover);
@@ -130,19 +136,26 @@
   &:active {
     background: var(--color-primary-pressed);
     border-color: var(--color-primary-pressed);
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
   }
 }
 
 .btn-secondary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   padding: 0 var(--space-5);
   height: 36px;
   background: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
   cursor: pointer;
@@ -153,6 +166,11 @@
   &:hover {
     background: var(--color-surface-hover);
     border-color: var(--color-border-strong);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
   }
 }
 
@@ -165,7 +183,7 @@
   background: transparent;
   color: var(--color-text-secondary);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
   cursor: pointer;
@@ -189,7 +207,7 @@
   background: transparent;
   color: var(--color-text-secondary);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   cursor: pointer;
   transition:
     background var(--duration-base) var(--ease-out),

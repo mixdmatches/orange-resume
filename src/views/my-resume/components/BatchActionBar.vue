@@ -29,7 +29,7 @@ const onCheckAllChange = (e: Event) => {
         全选
       </a-checkbox>
       <span class="selected-count">
-        已选 <a-tag color="blue">{{ selectedCount }}</a-tag> / 共
+        已选 <span class="count-badge">{{ selectedCount }}</span> / 共
         {{ totalCount }} 份
       </span>
     </div>
@@ -61,10 +61,22 @@ const onCheckAllChange = (e: Event) => {
   .selected-count {
     font-size: var(--text-sm);
     color: var(--color-text-secondary);
+  }
 
-    :deep(.ant-tag) {
-      margin-inline-end: 4px;
-    }
+  .count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    margin: 0 2px;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    color: var(--color-text-inverse);
+    font-size: 12px;
+    font-weight: var(--font-semibold);
+    font-variant-numeric: tabular-nums;
   }
 }
 </style>

@@ -111,17 +111,19 @@ const {
   align-items: center;
   justify-content: center;
   height: 120px;
-  font-size: 36px;
-  color: #fff;
+  font-size: 32px;
   border-radius: var(--radius-md);
 }
 
+// JSON 为普通导入用中性灰，PDF(AI 解析) 用品牌橘突出 AI 语境
 .json-icon {
-  background: linear-gradient(135deg, #1890ff 0%, #40a9ff 100%);
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
 }
 
 .pdf-icon {
-  background: linear-gradient(135deg, #f04864 0%, #ff7a45 100%);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
 }
 
 /* ============ 流式解析实时预览 ============ */

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import type { ToolCallInfo } from '@/types/ai'
 defineProps<{ toolCall: ToolCallInfo; displayName: string }>()
 </script>
@@ -27,8 +27,8 @@ defineProps<{ toolCall: ToolCallInfo; displayName: string }>()
   padding: 0.4rem 0.7rem;
   border-radius: 0.5rem;
   font-size: var(--text-xs);
-  background: rgba(22, 119, 255, 0.06);
-  border: 1px solid rgba(22, 119, 255, 0.12);
+  background: rgba(255, 90, 31, 0.06);
+  border: 1px solid rgba(255, 90, 31, 0.18);
 
   .tool-icon {
     font-size: var(--text-sm);

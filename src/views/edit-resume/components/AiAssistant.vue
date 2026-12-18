@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { inject, ref, toRef } from 'vue'
 import { message } from 'ant-design-vue'
 import ChatInput from '@/components/ChatInput.vue'
@@ -342,7 +342,7 @@ const handleApplySuggestion = (item: SuggestionItem) => {
   transition: background-color 0.15s ease;
 
   &:hover {
-    background-color: rgba(22, 119, 255, 0.5);
+    background-color: rgba(255, 90, 31, 0.5);
   }
 }
 

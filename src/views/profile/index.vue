@@ -374,7 +374,7 @@ onMounted(() => {
   }
 
   .nav-desc {
-    font-size: calc(var(--text-xs) * 0.8);
+    font-size: 12px;
     color: var(--color-text-tertiary);
     white-space: nowrap;
     overflow: hidden;

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import {
   computed,
   nextTick,
@@ -357,7 +357,7 @@ const syncText = computed(() => {
     background: rgba(34, 197, 94, 0.9);
   }
   &.status-syncing {
-    background: rgba(22, 119, 255, 0.9);
+    background: rgba(255, 90, 31, 0.92);
   }
   &.status-pending {
     background: rgba(245, 158, 11, 0.9);

@@ -61,6 +61,7 @@ declare module 'vue' {
     ATimelineItem: typeof import('ant-design-vue/es')['TimelineItem']
     ATooltip: typeof import('ant-design-vue/es')['Tooltip']
     AUploadDragger: typeof import('ant-design-vue/es')['UploadDragger']
+    BrandLogo: typeof import('./src/components/BrandLogo.vue')['default']
     ChatInput: typeof import('./src/components/ChatInput.vue')['default']
     DataCard: typeof import('./src/components/DataCard.vue')['default']
     ImgDrawer: typeof import('./src/components/ImgDrawer.vue')['default']

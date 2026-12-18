@@ -17,7 +17,7 @@ defineProps({
         <h3>简历预览</h3>
         <p>快速查看当前选中简历的核心信息，方便你基于内容提问 AI。</p>
       </div>
-      <a-tag color="blue">当前简历</a-tag>
+      <a-tag>当前简历</a-tag>
     </div>
 
     <div v-if="!resume" class="empty-state">
@@ -39,8 +39,8 @@ defineProps({
 <style scoped lang="scss">
 .resume-preview-card {
   background: var(--color-surface);
-  border-radius: 1rem;
-  min-width: 360px;
+  border-radius: var(--radius-lg);
+  min-width: 0;
   min-height: 320px;
   border: 1px solid var(--color-border);
 }
@@ -48,18 +48,21 @@ defineProps({
 .preview-header {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
   align-items: flex-start;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
 }
 
 .preview-header h3 {
   margin: 0;
-  font-size: 1.55rem;
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
 }
 
 .preview-header p {
-  margin: 0.6rem 0 0;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
   color: var(--color-text-secondary);
 }
 

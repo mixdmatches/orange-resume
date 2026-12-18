@@ -24,40 +24,63 @@ export const useThemeStore = defineStore(
 
     // 计算主题配置（根据实际应用的主题）
     // 通过 AntD ConfigProvider 的 token 映射，让 AntD 组件跟随全局 design token
-    const themeConfig = computed(() => ({
-      algorithm:
-        activeTheme.value === 'light'
-          ? theme.defaultAlgorithm
-          : theme.darkAlgorithm,
-      token: {
-        colorPrimary: '#1677ff',
-        colorSuccess: '#22c55e',
-        colorWarning: '#f59e0b',
-        colorError: '#ef4444',
-        colorInfo: '#1677ff',
-        borderRadius: 8,
-        fontSize: 14,
-        fontFamily:
-          "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', sans-serif",
-      },
-      components: {
-        Button: {
-          controlHeight: 36,
-          paddingInline: 20,
-          fontWeight: 500,
+    // 主操作色用墨黑（暗色反转为纸白），品牌橘只做强调
+    const themeConfig = computed(() => {
+      const isDark = activeTheme.value === 'dark'
+      return {
+        algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
+        token: {
+          colorPrimary: isDark ? '#f5f5f2' : '#101010',
+          colorTextLightSolid: isDark ? '#0a0a0a' : '#ffffff',
+          colorLink: isDark ? '#f5f5f2' : '#101010',
+          colorLinkHover: isDark ? '#ffffff' : '#3d3d39',
+          colorSuccess: isDark ? '#34d399' : '#16924a',
+          colorWarning: isDark ? '#fbbf24' : '#b45309',
+          colorError: isDark ? '#f87171' : '#dc2626',
+          colorInfo: isDark ? '#f5f5f2' : '#101010',
+          colorBgLayout: isDark ? '#0a0a0a' : '#f6f6f3',
+          colorBgContainer: isDark ? '#121212' : '#ffffff',
+          colorBorder: isDark ? '#2a2a29' : '#e4e4de',
+          colorBorderSecondary: isDark ? '#222221' : '#eeeeea',
+          colorText: isDark ? '#f5f5f2' : '#101010',
+          colorTextSecondary: isDark ? '#a3a39c' : '#5c5c57',
+          colorTextTertiary: isDark ? '#6e6e68' : '#8a8a83',
+          borderRadius: 10,
+          fontSize: 14,
+          fontFamily:
+            "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei', sans-serif",
         },
-        Input: {
-          controlHeight: 40,
-          borderRadius: 8,
+        components: {
+          Button: {
+            controlHeight: 36,
+            paddingInline: 18,
+            fontWeight: 500,
+            primaryShadow: 'none',
+            defaultShadow: 'none',
+          },
+          Input: {
+            controlHeight: 40,
+            borderRadius: 10,
+          },
+          Select: {
+            controlHeight: 40,
+          },
+          Card: {
+            borderRadiusLG: 14,
+          },
+          Modal: {
+            borderRadiusLG: 16,
+          },
+          Drawer: {
+            borderRadiusLG: 16,
+          },
+          Tabs: {
+            inkBarColor: '#FF5A1F',
+            itemSelectedColor: isDark ? '#f5f5f2' : '#101010',
+          },
         },
-        Card: {
-          borderRadiusLG: 12,
-        },
-        Modal: {
-          borderRadiusLG: 12,
-        },
-      },
-    }))
+      }
+    })
 
     // 处理系统主题变化
     const handleSystemThemeChange = (event: MediaQueryListEvent) => {
